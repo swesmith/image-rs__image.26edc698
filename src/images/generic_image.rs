@@ -274,9 +274,7 @@ pub trait GenericImage: GenericImageView {
         let dy = y;
         assert!(sx < self.width() && dx < self.width());
         assert!(sy < self.height() && dy < self.height());
-        if self.width() - dx.max(sx) < width || self.height() - dy.max(sy) < height {
-            return false;
-        }
+    
         // since `.rev()` creates a new dype we would either have to go with dynamic dispatch for the ranges
         // or have quite a lot of code bloat. A macro gives us static dispatch with less visible bloat.
         macro_rules! copy_within_impl_ {
