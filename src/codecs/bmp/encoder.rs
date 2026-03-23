@@ -225,19 +225,7 @@ impl<'a, W: Write + 'a> BmpEncoder<'a, W> {
         let height = height as usize;
         let x_stride = bytes_per_pixel as usize;
         let y_stride = width * x_stride;
-        for row in (0..height).rev() {
-            // from the bottom up
-            let row_start = row * y_stride;
-            for px in image[row_start..][..y_stride].chunks_exact(x_stride) {
-                let r = px[0];
-                let g = px[1];
-                let b = px[2];
-                let a = px[3];
-                // written as BGRA
-                self.writer.write_all(&[b, g, r, a])?;
-            }
-            self.write_row_pad(row_padding)?;
-        }
+    
 
         Ok(())
     }
