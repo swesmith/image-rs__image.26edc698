@@ -1225,9 +1225,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
                                 }
                                 _ => {
                                     let mut length = op as usize;
-                                    if self.image_type == ImageType::RLE4 {
-                                        length = length.div_ceil(2);
-                                    }
+                                
                                     length += length & 1;
                                     let mut buffer = Vec::new();
                                     self.reader.read_exact_vec(&mut buffer, length)?;
@@ -1259,30 +1257,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
                         // preview seems to replace them with black pixels,
                         // so we stick to that.
 
-                        if y_delta > 0 {
-                            // Zero out the remainder of the current row.
-                            pixel_iter.for_each(|p| p.fill(0));
-
-                            // If any full rows are skipped, zero them out.
-                            for _ in 1..y_delta {
-                                let row = row_iter.next().ok_or(DecoderError::CorruptRleData)?;
-                                row.fill(0);
-                            }
-
-                            // Set the pixel iterator to the start of the next row.
-                            pixel_iter = row_iter
-                                .next()
-                                .ok_or(DecoderError::CorruptRleData)?
-                                .chunks_exact_mut(num_channels);
-
-                            // Zero out the pixels up to the current point in the row.
-                            for _ in 0..x {
-                                pixel_iter
-                                    .next()
-                                    .ok_or(DecoderError::CorruptRleData)?
-                                    .fill(0);
-                            }
-                        }
+                    
 
                         for _ in 0..x_delta {
                             let pixel = pixel_iter.next().ok_or(DecoderError::CorruptRleData)?;
@@ -1336,14 +1311,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
                                 });
                             }
                             ImageType::RLE4 => {
-                                if !set_4bit_pixel_run(
-                                    &mut pixel_iter,
-                                    p,
-                                    repeat(&palette_index),
-                                    n_pixels as usize,
-                                ) {
-                                    return Err(DecoderError::CorruptRleData.into());
-                                }
+                            
                             }
                             _ => unreachable!(),
                         }
