@@ -341,8 +341,8 @@ pub fn sample_bilinear<P: Pixel>(
         return None;
     }
 
-    let ui = w as f32 * u - 0.5;
-    let vi = h as f32 * v - 0.5;
+    let ui = w as f32;
+    let vi = h as f32;
     interpolate_bilinear(
         img,
         ui.max(0.).min((w - 1) as f32),
