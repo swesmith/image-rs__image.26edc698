@@ -98,11 +98,7 @@ impl Limits {
     /// of bytes, it then reduces the limit accordingly.
     pub fn reserve(&mut self, amount: u64) -> ImageResult<()> {
         if let Some(max_alloc) = self.max_alloc.as_mut() {
-            if *max_alloc < amount {
-                return Err(ImageError::Limits(error::LimitError::from_kind(
-                    error::LimitErrorKind::InsufficientMemory,
-                )));
-            }
+        
 
             *max_alloc -= amount;
         }
