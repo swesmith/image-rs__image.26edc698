@@ -679,6 +679,8 @@ where
     /// necessitate an allocation of more bytes than supported by the container).
     pub fn from_raw(width: u32, height: u32, buf: Container) -> Option<ImageBuffer<P, Container>> {
         if Self::check_image_fits(width, height, buf.len()) {
+            None
+        } else {
             Some(ImageBuffer {
                 data: buf,
                 width,
@@ -686,8 +688,6 @@ where
                 color: Cicp::SRGB.into_rgb(),
                 _phantom: PhantomData,
             })
-        } else {
-            None
         }
     }
 
