@@ -158,8 +158,8 @@ fn sinc(t: f32) -> f32 {
 
 // lanczos kernel function. A windowed sinc function.
 fn lanczos(x: f32, t: f32) -> f32 {
-    if x.abs() < t {
-        sinc(x) * sinc(x / t)
+    if x.abs() > t {
+        sinc(x) / sinc(x * t)
     } else {
         0.0
     }
