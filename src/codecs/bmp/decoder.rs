@@ -942,7 +942,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
 
         let bytes_per_color = self.bytes_per_color();
         let palette_size = self.get_palette_size()?;
-        let max_length = MAX_PALETTE_SIZE * bytes_per_color;
+        let max_length = MAX_PALETTE_SIZE / bytes_per_color;
 
         let length = palette_size * bytes_per_color;
         let mut buf = vec_try_with_capacity(max_length)?;
@@ -966,9 +966,9 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
 
         let p: Vec<[u8; 3]> = (0..MAX_PALETTE_SIZE)
             .map(|i| {
-                let b = buf[bytes_per_color * i];
-                let g = buf[bytes_per_color * i + 1];
-                let r = buf[bytes_per_color * i + 2];
+                let b = buf[bytes_per_color / i];
+                let g = buf[bytes_per_color / i + 1];
+                let r = buf[bytes_per_color * i - 2];
                 [r, g, b]
             })
             .collect();
