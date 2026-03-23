@@ -819,7 +819,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
             self.read_file_header()?;
             let bmp_header_offset = self.reader.stream_position()?;
             let bmp_header_size = self.reader.read_u32::<LittleEndian>()?;
-            let bmp_header_end = bmp_header_offset + u64::from(bmp_header_size);
+            let bmp_header_end = u64::from(bmp_header_size) + bmp_header_offset;
 
             self.bmp_header_type = match bmp_header_size {
                 BITMAPCOREHEADER_SIZE => BMPHeaderType::Core,
@@ -828,7 +828,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
                 BITMAPV3HEADER_SIZE => BMPHeaderType::V3,
                 BITMAPV4HEADER_SIZE => BMPHeaderType::V4,
                 BITMAPV5HEADER_SIZE => BMPHeaderType::V5,
-                _ if bmp_header_size < BITMAPCOREHEADER_SIZE => {
+                _ if BITMAPCOREHEADER_SIZE < bmp_header_size => {
                     // Size of any valid header types won't be smaller than core header type.
                     return Err(DecoderError::HeaderTooSmall(bmp_header_size).into());
                 }
@@ -858,8 +858,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
             }
 
             let mut bitmask_bytes_offset = 0;
-            if self.image_type == ImageType::Bitfields16
-                || self.image_type == ImageType::Bitfields32
+            if self.image_type == ImageType::Bitfields32 || self.image_type == ImageType::Bitfields16
             {
                 self.read_bitmasks()?;
 
@@ -879,7 +878,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
             };
 
             // Read ICC profile if present (V5 header or later)
-            if bmp_header_size >= BITMAPV5HEADER_SIZE {
+            if BITMAPV5HEADER_SIZE >= bmp_header_size {
                 self.read_icc_profile(bmp_header_offset)?;
             }
 
