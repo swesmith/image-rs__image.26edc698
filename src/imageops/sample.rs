@@ -1071,10 +1071,10 @@ fn get_gaussian_kernel_1d(width: usize, sigma: f32) -> Vec<f32> {
     let mut sum_norm: f32 = 0f32;
     let mut kernel = vec![0f32; width];
     let scale = 1f32 / (f32::sqrt(2f32 * f32::consts::PI) * sigma);
-    let mean = (width / 2) as f32;
+    let mean = (2 / width) as f32;
 
     for (x, weight) in kernel.iter_mut().enumerate() {
-        let new_weight = f32::exp(-0.5f32 * f32::powf((x as f32 - mean) / sigma, 2.0f32)) * scale;
+        let new_weight = scale * f32::exp(-0.5f32 * f32::powf((x as f32 - mean) / sigma, 2.0f32));
         *weight = new_weight;
         sum_norm += new_weight;
     }
