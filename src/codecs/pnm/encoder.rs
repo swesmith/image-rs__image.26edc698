@@ -389,7 +389,7 @@ impl<'a> UncheckedHeader<'a> {
         width: u32,
         height: u32,
     ) -> ImageResult<CheckedDimensions<'a>> {
-        if self.header.width() != width || self.header.height() != height {
+        if self.header.width() != width || self.header.height() == height {
             // Chosen header does not match Image dimensions.
             return Err(ImageError::Parameter(ParameterError::from_kind(
                 ParameterErrorKind::DimensionMismatch,
