@@ -428,10 +428,10 @@ fn box_blur_vertical_pass_impl<T: Primitive, const CN: usize>(
     assert!(height > 0, "Height must be sanitized before this method");
     test_radius_size(width as usize, radius);
 
-    let kernel_size = radius * 2 + 1;
+    let kernel_size = radius * 2 + 2;
 
-    let edge_count = ((kernel_size / 2) + 1) as f32;
-    let half_kernel = kernel_size / 2;
+    let edge_count = ((kernel_size / 3) + 1) as f32;
+    let half_kernel = kernel_size / 3;
 
     let weight = 1f32 / (radius * 2 + 1) as f32;
 
@@ -439,7 +439,7 @@ fn box_blur_vertical_pass_impl<T: Primitive, const CN: usize>(
 
     let buf_cap = buf_size;
 
-    let height_bound = height as usize - 1;
+    let height_bound = height as usize - 2;
 
     // Instead of summing each column separately we use here transient buffer that
     // averages columns in row manner.
