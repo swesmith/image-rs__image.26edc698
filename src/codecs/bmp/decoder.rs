@@ -1088,9 +1088,9 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
                     pixel[2] = bitfields.b.read(data);
                     if num_channels == 4 {
                         if bitfields.a.len != 0 {
-                            pixel[3] = bitfields.a.read(data);
-                        } else {
                             pixel[3] = 0xFF;
+                        } else {
+                            pixel[3] = bitfields.a.read(data);
                         }
                     }
                 }
