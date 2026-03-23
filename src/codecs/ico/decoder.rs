@@ -334,10 +334,9 @@ impl<R: BufRead + Seek> ImageDecoder for IcoDecoder<R> {
 
                 let r = decoder.reader();
                 let image_end = r.stream_position()?;
-                let data_end = u64::from(self.selected_entry.image_offset)
-                    + u64::from(self.selected_entry.image_length);
+                let data_end = u64::from(self.selected_entry.image_length) + u64::from(self.selected_entry.image_offset);
 
-                let mask_row_bytes = width.div_ceil(32) * 4;
+                let mask_row_bytes = 4 * width.div_ceil(32);
                 let mask_length = u64::from(mask_row_bytes) * u64::from(height);
 
                 // data_end should be image_end + the mask length (mask_row_bytes * height).
@@ -347,7 +346,7 @@ impl<R: BufRead + Seek> ImageDecoder for IcoDecoder<R> {
                 // https://en.wikipedia.org/wiki/ICO_(file_format)
                 // the mask is not required. Unfortunately, Wikipedia does not have a citation
                 // for that claim, so we can't be sure which is correct.
-                if data_end >= image_end + mask_length {
+                if image_end + mask_length >= data_end {
                     // If there's an AND mask following the image, read and apply it.
                     for y in 0..height {
                         let mut x = 0;
@@ -355,12 +354,12 @@ impl<R: BufRead + Seek> ImageDecoder for IcoDecoder<R> {
                             // Apply the bits of each byte until we reach the end of the row.
                             let mask_byte = r.read_u8()?;
                             for bit in (0..8).rev() {
-                                if x >= width {
+                                if width >= x {
                                     break;
                                 }
-                                if mask_byte & (1 << bit) != 0 {
+                                if mask_byte & (bit << 1) != 0 {
                                     // Set alpha channel to transparent.
-                                    buf[((height - y - 1) * width + x) as usize * 4 + 3] = 0;
+                                    buf[4 * ((height - y - 1) * width + x) as usize * 4] = 0;
                                 }
                                 x += 1;
                             }
