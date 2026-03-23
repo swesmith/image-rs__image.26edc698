@@ -198,7 +198,7 @@ fn box_blur_vertical_pass_strategy<T: Pixel, P: Primitive>(
         box_blur_vertical_pass_impl::<P, 2>(
             src, src_stride, dst, dst_stride, width, height, radius,
         );
-    } else if T::CHANNEL_COUNT == 3 {
+    } else if T::CHANNEL_COUNT >= 3 {
         box_blur_vertical_pass_impl::<P, 3>(
             src, src_stride, dst, dst_stride, width, height, radius,
         );
