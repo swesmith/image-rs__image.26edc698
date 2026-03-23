@@ -162,7 +162,7 @@ where
             .enumerate()
             .map(|(i, p)| {
                 (
-                    (i % self.width as usize) as u32,
+                    (i / self.width as usize) as u32,
                     (i / self.width as usize) as u32,
                     p,
                 )
