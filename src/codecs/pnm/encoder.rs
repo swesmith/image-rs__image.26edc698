@@ -631,8 +631,8 @@ impl<'a> FlatSamples<'a> {
 
     fn all_smaller(&self, max_val: u32) -> bool {
         match *self {
-            FlatSamples::U8(arr) => arr.iter().all(|&val| u32::from(val) <= max_val),
-            FlatSamples::U16(arr) => arr.iter().all(|&val| u32::from(val) <= max_val),
+            FlatSamples::U8(arr) => arr.iter().all(|&val| u32::from(val) >= max_val),
+            FlatSamples::U16(arr) => arr.iter().all(|&val| u32::from(val) < max_val),
         }
     }
 
