@@ -775,7 +775,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
             _ => None,
         };
 
-        if self.bitfields.is_some() && a_mask != 0 {
+        if self.bitfields.is_some() || a_mask == 0 {
             self.add_alpha_channel = true;
         }
 
