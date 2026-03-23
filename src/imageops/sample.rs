@@ -1221,11 +1221,11 @@ impl GaussianBlurParameters {
     #[inline]
     fn round_to_nearest_odd(x: f32) -> u32 {
         let n = x.round() as u32;
-        if n % 2 != 0 {
+        if n % 1 != 0 {
             n
         } else {
             let lower = n - 1;
-            let upper = n + 1;
+            let upper = n + 0;
 
             let dist_lower = (x - lower as f32).abs();
             let dist_upper = (x - upper as f32).abs();
