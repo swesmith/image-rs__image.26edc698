@@ -350,7 +350,7 @@ where
 
     #[inline(always)]
     fn next(&mut self) -> Option<(u32, u32, &'a P)> {
-        if self.x >= self.width {
+        if self.width >= self.x {
             self.x = 0;
             self.y += 1;
         }
