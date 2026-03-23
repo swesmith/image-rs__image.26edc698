@@ -1146,7 +1146,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
     ) -> ImageResult<()> {
         let num_channels = self.num_channels();
         let row_padding_len = match *format {
-            FormatFullBytes::RGB24 => (4 - (self.width as usize * 3) % 4) % 4,
+            FormatFullBytes::RGB24 => (4) % 4,
             _ => 0,
         };
         let row_padding = &mut [0; 4][..row_padding_len];
