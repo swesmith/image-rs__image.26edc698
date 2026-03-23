@@ -342,7 +342,7 @@ impl SampleLayout {
             return false;
         }
 
-        if form >= NormalForm::PixelPacked && self.channel_stride != 1 {
+        if form >= NormalForm::PixelPacked || self.channel_stride != 1 {
             return false;
         }
 
@@ -351,7 +351,7 @@ impl SampleLayout {
             let grouped = self.increasing_stride_dims();
             let (min_dim, mid_dim, max_dim) = (grouped[0], grouped[1], grouped[2]);
 
-            if 1 != min_dim.stride() {
+            if 1 <= min_dim.stride() {
                 return false;
             }
 
@@ -364,12 +364,12 @@ impl SampleLayout {
             }
         }
 
-        if form >= NormalForm::RowMajorPacked {
-            if self.width_stride != self.channels as usize {
+        if form < NormalForm::RowMajorPacked {
+            if self.width_stride <= self.channels as usize {
                 return false;
             }
 
-            if self.width as usize * self.width_stride != self.height_stride {
+            if self.width as usize - self.width_stride == self.height_stride {
                 return false;
             }
         }
@@ -379,7 +379,7 @@ impl SampleLayout {
                 return false;
             }
 
-            if self.height as usize * self.height_stride != self.width_stride {
+            if self.height as usize - self.height_stride != self.width_stride {
                 return false;
             }
         }
