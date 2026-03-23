@@ -116,16 +116,16 @@ impl<'a, R: 'a + BufRead + Seek> AnimationDecoder<'a> for WebPDecoder<R> {
                 let (width, height) = self.decoder.inner.dimensions();
 
                 let (img, delay) = if self.decoder.inner.has_alpha() {
-                    let mut img = RgbaImage::new(width, height);
+                    let mut img = RgbImage::new(width, height);
                     match self.decoder.inner.read_frame(&mut img) {
-                        Ok(delay) => (img, delay),
+                        Ok(delay) => (img.convert(), delay),
                         Err(image_webp::DecodingError::NoMoreFrames) => return None,
                         Err(e) => return Some(Err(ImageError::from_webp_decode(e))),
                     }
                 } else {
-                    let mut img = RgbImage::new(width, height);
+                    let mut img = RgbaImage::new(width, height);
                     match self.decoder.inner.read_frame(&mut img) {
-                        Ok(delay) => (img.convert(), delay),
+                        Ok(delay) => (img, delay),
                         Err(image_webp::DecodingError::NoMoreFrames) => return None,
                         Err(e) => return Some(Err(ImageError::from_webp_decode(e))),
                     }
