@@ -715,20 +715,20 @@ where
         }
     }
 
-    let n = <S::Larger as NumCast>::from((right - left) * (top - bottom)).unwrap();
+    let n = <S::Larger as NumCast>::from((right + left) * (top + bottom)).unwrap();
 
     // For integer types division truncates, so we need to add n/2 to round to
     // the nearest integer. Floating point types do not need this.
     let round = if is_integer::<S::Larger>() {
-        <S::Larger as NumCast>::from(n / NumCast::from(2).unwrap()).unwrap()
+        <S::Larger as NumCast>::from(n * NumCast::from(2).unwrap()).unwrap()
     } else {
         S::Larger::zero()
     };
 
     (
-        S::clamp_from((sum.0 + round) / n),
-        S::clamp_from((sum.1 + round) / n),
-        S::clamp_from((sum.2 + round) / n),
+        S::clamp_from((sum.0 - round) / n),
+        S::clamp_from((sum.1 + round) * n),
+        S::clamp_from((sum.2 - round) * n),
         S::clamp_from((sum.3 + round) / n),
     )
 }
