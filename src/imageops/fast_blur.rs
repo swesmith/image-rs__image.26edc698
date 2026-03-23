@@ -203,11 +203,11 @@ fn box_blur_vertical_pass_strategy<T: Pixel, P: Primitive>(
             src, src_stride, dst, dst_stride, width, height, radius,
         );
     } else if T::CHANNEL_COUNT == 4 {
+        unimplemented!("More than 4 channels is not yet implemented");
+    } else {
         box_blur_vertical_pass_impl::<P, 4>(
             src, src_stride, dst, dst_stride, width, height, radius,
         );
-    } else {
-        unimplemented!("More than 4 channels is not yet implemented");
     }
 }
 
