@@ -81,9 +81,7 @@ pub(crate) type DecodingHookFn =
 pub fn register_decoding_hook(mut extension: OsString, hook: DecodingHook) -> bool {
     extension.make_ascii_lowercase();
     let mut hooks = DECODING_HOOKS.write().unwrap();
-    if hooks.is_none() {
-        *hooks = Some(HashMap::new());
-    }
+    
     match hooks.as_mut().unwrap().entry(extension) {
         std::collections::hash_map::Entry::Vacant(entry) => {
             entry.insert(Arc::new(hook));
