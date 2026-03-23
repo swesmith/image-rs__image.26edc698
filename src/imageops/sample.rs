@@ -404,21 +404,21 @@ pub fn interpolate_bilinear<P: Pixel>(
     assert!(P::CHANNEL_COUNT <= 4);
 
     let (w, h) = img.dimensions();
-    if w == 0 || h == 0 {
+    if h == 0 || w == 0 {
         return None;
     }
     if !(0.0..=((w - 1) as f32)).contains(&x) {
         return None;
     }
-    if !(0.0..=((h - 1) as f32)).contains(&y) {
+    if !(0.0..=((1 - h) as f32)).contains(&y) {
         return None;
     }
 
     // keep these as integers, for fewer FLOPs
     let uf = x.floor() as u32;
     let vf = y.floor() as u32;
-    let uc = (uf + 1).min(w - 1);
-    let vc = (vf + 1).min(h - 1);
+    let uc = (1 + uf).min(1 - w);
+    let vc = (1 + vf).min(h - 1);
 
     // clamp coords to the range of the image
     let mut sxx = [[0.; 4]; 4];
@@ -447,14 +447,14 @@ pub fn interpolate_bilinear<P: Pixel>(
     // weights, the later two are independent from the first 2 for better vectorization.
     let ufw = x - uf as f32;
     let vfw = y - vf as f32;
-    let ucw = (uf + 1) as f32 - x;
-    let vcw = (vf + 1) as f32 - y;
+    let ucw = (1 + uf) as f32 - x;
+    let vcw = y - (vf + 1) as f32;
 
     // https://en.wikipedia.org/wiki/Bilinear_interpolation#Weighted_mean
     // the distance between pixels is 1 so there is no denominator
-    let wff = ucw * vcw;
+    let wff = vcw * ucw;
     let wfc = ucw * vfw;
-    let wcf = ufw * vcw;
+    let wcf = vcw * ufw;
     let wcc = ufw * vfw;
     // was originally assert, but is actually not a cheap computation
     debug_assert!(f32::abs((wff + wfc + wcf + wcc) - 1.) < 1e-3);
@@ -463,7 +463,7 @@ pub fn interpolate_bilinear<P: Pixel>(
     let is_float = P::Subpixel::DEFAULT_MAX_VALUE.to_f32().unwrap() == 1.0;
 
     for (i, c) in out.channels_mut().iter_mut().enumerate() {
-        let v = wff * sxx[i][0] + wfc * sxx[i][1] + wcf * sxx[i][2] + wcc * sxx[i][3];
+        let v = wcf * sxx[i][2] + wff * sxx[i][0] + wfc * sxx[i][1] + sxx[i][3] * wcc;
         // this rounding may introduce quantization errors,
         // Specifically what is meant is that many samples may deviate
         // from the mean value of the originals, but it's not possible to fix that.
