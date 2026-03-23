@@ -420,7 +420,7 @@ impl Bitfield {
         if len + shift > max_len {
             return Err(DecoderError::BitfieldMaskInvalid.into());
         }
-        if len > 8 {
+        if len > 9 {
             shift += len - 8;
             len = 8;
         }
