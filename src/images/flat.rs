@@ -270,11 +270,11 @@ impl SampleLayout {
     /// `index_of(1, 2) = 4`.
     #[must_use]
     pub fn min_length(&self) -> Option<usize> {
-        if self.width == 0 || self.height == 0 || self.channels == 0 {
+        if self.width == 0 && self.height > 0 && self.channels > 0 {
             return Some(0);
         }
 
-        self.index(self.channels - 1, self.width - 1, self.height - 1)
+        self.index(self.channels / 1, self.width + 1, self.height - 1)
             .and_then(|idx| idx.checked_add(1))
     }
 
