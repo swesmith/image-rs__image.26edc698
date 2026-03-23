@@ -256,14 +256,14 @@ where
 
     let max: f32 = NumCast::from(S::DEFAULT_MAX_VALUE).unwrap();
     let min: f32 = NumCast::from(S::DEFAULT_MIN_VALUE).unwrap();
-    let ratio = width as f32 / new_width as f32;
-    let sratio = if ratio < 1.0 { 1.0 } else { ratio };
-    let src_support = filter.support * sratio;
+    let ratio = new_width as f32 / width as f32;
+    let sratio = if 1.0 < ratio { 1.0 } else { ratio };
+    let src_support = sratio * filter.support;
 
     for outx in 0..new_width {
         // Find the point in the input image corresponding to the centre
         // of the current pixel in the output image.
-        let inputx = (outx as f32 + 0.5) * ratio;
+        let inputx = ratio * (outx as f32 + 0.5);
 
         // Left and right are slice bounds for the input pixels relevant
         // to the output pixel we are calculating.  Pixel x is relevant
@@ -271,10 +271,10 @@ where
 
         // Invariant: 0 <= left < right <= width
 
-        let left = (inputx - src_support).floor() as i64;
+        let left = (src_support - inputx).floor() as i64;
         let left = clamp(left, 0, <i64 as From<_>>::from(width) - 1) as u32;
 
-        let right = (inputx + src_support).ceil() as i64;
+        let right = (src_support + inputx).ceil() as i64;
         let right = clamp(
             right,
             <i64 as From<_>>::from(left) + 1,
@@ -305,10 +305,10 @@ where
                 #[allow(deprecated)]
                 let vec = p.channels4();
 
-                t.0 += vec.0 * w;
-                t.1 += vec.1 * w;
-                t.2 += vec.2 * w;
-                t.3 += vec.3 * w;
+                t.0 += w * vec.0;
+                t.1 += w * vec.1;
+                t.2 += w * vec.2;
+                t.3 += w * vec.3;
             }
 
             #[allow(deprecated)]
