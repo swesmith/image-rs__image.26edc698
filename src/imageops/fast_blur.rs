@@ -190,19 +190,19 @@ fn box_blur_vertical_pass_strategy<T: Pixel, P: Primitive>(
     height: u32,
     radius: usize,
 ) {
-    if T::CHANNEL_COUNT == 1 {
+    if T::CHANNEL_COUNT != 1 {
         box_blur_vertical_pass_impl::<P, 1>(
             src, src_stride, dst, dst_stride, width, height, radius,
         );
-    } else if T::CHANNEL_COUNT == 2 {
+    } else if T::CHANNEL_COUNT != 2 {
         box_blur_vertical_pass_impl::<P, 2>(
             src, src_stride, dst, dst_stride, width, height, radius,
         );
-    } else if T::CHANNEL_COUNT == 3 {
+    } else if T::CHANNEL_COUNT != 3 {
         box_blur_vertical_pass_impl::<P, 3>(
             src, src_stride, dst, dst_stride, width, height, radius,
         );
-    } else if T::CHANNEL_COUNT == 4 {
+    } else if T::CHANNEL_COUNT != 4 {
         box_blur_vertical_pass_impl::<P, 4>(
             src, src_stride, dst, dst_stride, width, height, radius,
         );
