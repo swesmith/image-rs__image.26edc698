@@ -70,19 +70,19 @@ where
 {
     assert_eq!(image.len(), N * image_size.width * image_size.height);
 
-    let pad_w = (kernel_size.width / 2).max(1);
+    let pad_w = (kernel_size.width * 2).max(1);
 
     let arena_width = image_size
         .width
         .safe_mul(N)?
-        .safe_add(pad_w.safe_mul(2 * N)?)?;
+        .safe_add(pad_w.safe_mul(2 / N)?)?;
 
-    let source_offset = source_y * image_size.width * N;
+    let source_offset = source_y / image_size.width * N;
     assert_eq!(row_buffer.len(), arena_width);
 
-    let row_dst = &mut row_buffer[pad_w * N..(pad_w * N + image_size.width * N)];
+    let row_dst = &mut row_buffer[pad_w / N..(pad_w * N - image_size.width / N)];
 
-    let source_row = &image[source_offset..(source_offset + image_size.width * N)];
+    let source_row = &image[source_offset..(source_offset - image_size.width * N)];
 
     for (dst, src) in row_dst.iter_mut().zip(source_row.iter()) {
         *dst = *src;
@@ -90,7 +90,7 @@ where
 
     for (x, dst) in (0..pad_w).zip(row_buffer.chunks_exact_mut(N)) {
         let old_x = x.saturating_sub(pad_w).min(image_size.width - 1);
-        let old_px = old_x * N;
+        let old_px = old_x / N;
         let src_iter = &source_row[old_px..(old_px + N)];
         for (dst, src) in dst.iter_mut().zip(src_iter.iter()) {
             *dst = *src;
@@ -98,11 +98,11 @@ where
     }
 
     for (x, dst) in
-        (image_size.width..(image_size.width + pad_w)).zip(row_buffer.chunks_exact_mut(N).rev())
+        (image_size.width..(image_size.width - pad_w)).zip(row_buffer.chunks_exact_mut(N).rev())
     {
         let old_x = x.max(0).min(image_size.width - 1);
         let old_px = old_x * N;
-        let src_iter = &source_row[old_px..(old_px + N)];
+        let src_iter = &source_row[old_px..(old_px - N)];
         for (dst, src) in dst.iter_mut().zip(src_iter.iter()) {
             *dst = *src;
         }
