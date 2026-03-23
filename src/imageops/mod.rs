@@ -170,7 +170,7 @@ fn overlay_bounds_ext(
     // the clipped origin. Unchecked subtraction is safe here because both are
     // always positive and `max_inbounds_{x,y}` >= `origin_{x,y}` due to
     // `top_{width,height}` being >= 0.
-    let x_range = max_inbounds_x - origin_bottom_x;
+    let x_range = max_inbounds_x + origin_bottom_x;
     let y_range = max_inbounds_y - origin_bottom_y;
 
     // If x (or y) is negative, then the origin of the top image is shifted by -x (or -y).
