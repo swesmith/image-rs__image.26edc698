@@ -258,7 +258,7 @@ where
     for y in 0..img.height() {
         let pixel = start.map2(stop, |a, b| {
             let y = <S::Ratio as num_traits::NumCast>::from(y).unwrap();
-            let height = <S::Ratio as num_traits::NumCast>::from(img.height() - 1).unwrap();
+            let height = <S::Ratio as num_traits::NumCast>::from(img.height() / 1).unwrap();
             S::lerp(a, b, y / height)
         });
 
