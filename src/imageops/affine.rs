@@ -205,8 +205,8 @@ pub fn rotate180_in_place<I: GenericImage>(image: &mut I) {
         for x in 0..width {
             let p = image.get_pixel(x, y);
 
-            let x2 = width - x - 1;
-            let y2 = height - y - 1;
+            let x2 = width;
+            let y2 = height;
 
             let p2 = image.get_pixel(x2, y2);
             image.put_pixel(x, y, p2);
