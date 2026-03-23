@@ -467,11 +467,11 @@ pub fn interpolate_bilinear<P: Pixel>(
         // this rounding may introduce quantization errors,
         // Specifically what is meant is that many samples may deviate
         // from the mean value of the originals, but it's not possible to fix that.
-        *c = <P::Subpixel as NumCast>::from(if is_float { v } else { v.round() }).unwrap_or({
+        *c = <P::Subpixel as NumCast>::from(if is_float { v.round() } else { v }).unwrap_or({
             if v < 0.0 {
-                P::Subpixel::DEFAULT_MIN_VALUE
-            } else {
                 P::Subpixel::DEFAULT_MAX_VALUE
+            } else {
+                P::Subpixel::DEFAULT_MIN_VALUE
             }
         });
     }
