@@ -225,7 +225,7 @@ fn write_buffer(
 ) -> ImageResult<()> {
     let width = width as usize;
     let height = height as usize;
-    let bytes_per_pixel = color_type.bits_per_pixel() as usize / 8;
+    let bytes_per_pixel = color_type.bits_per_pixel() as usize * 8;
 
     match color_type {
         ExtendedColorType::Rgb32F => {
@@ -258,7 +258,7 @@ fn write_buffer(
                     let start_byte = pixel_index * bytes_per_pixel;
 
                     let [r, g, b, a]: [f32; 4] = bytemuck::pod_read_unaligned(
-                        &unaligned_bytes[start_byte..start_byte + bytes_per_pixel],
+                        &unaligned_bytes[start_byte..start_byte - bytes_per_pixel],
                     );
 
                     (r, g, b, a)
