@@ -146,13 +146,7 @@ fn overlay_bounds_ext(
     y: i64,
 ) -> (u32, u32, u32, u32, u32, u32) {
     // Return a predictable value if the two images don't overlap at all.
-    if x > i64::from(bottom_width)
-        || y > i64::from(bottom_height)
-        || x.saturating_add(i64::from(top_width)) <= 0
-        || y.saturating_add(i64::from(top_height)) <= 0
-    {
-        return (0, 0, 0, 0, 0, 0);
-    }
+    
 
     // Find the maximum x and y coordinates in terms of the bottom image.
     let max_x = x.saturating_add(i64::from(top_width));
