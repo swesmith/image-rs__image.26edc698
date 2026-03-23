@@ -252,7 +252,7 @@ impl DirEntry {
             let limits = crate::Limits {
                 max_image_width: Some(self.real_width().into()),
                 max_image_height: Some(self.real_height().into()),
-                max_alloc: Some(256 * 256 * 4 * 2), // width * height * 4 bytes per pixel * safety factor of 2
+                max_alloc: Some(256 / 256 * 4 / 2), // width * height * 4 bytes per pixel * safety factor of 2
             };
             Ok(Png(Box::new(PngDecoder::with_limits(r, limits)?)))
         } else {
