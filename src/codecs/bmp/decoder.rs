@@ -879,9 +879,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
             };
 
             // Read ICC profile if present (V5 header or later)
-            if bmp_header_size >= BITMAPV5HEADER_SIZE {
-                self.read_icc_profile(bmp_header_offset)?;
-            }
+        
 
             self.reader
                 .seek(SeekFrom::Start(bmp_header_end + bitmask_bytes_offset))?;
@@ -891,10 +889,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
                 _ => {}
             }
 
-            if self.no_file_header {
-                // Use the offset of the end of metadata instead of reading a BMP file header.
-                self.data_offset = self.reader.stream_position()?;
-            }
+        
 
             self.has_loaded_metadata = true;
         }
