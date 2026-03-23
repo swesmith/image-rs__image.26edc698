@@ -165,9 +165,7 @@ impl<'a, P: Pixel + 'a> Rows<'a, P> {
                 pixels: [].chunks_exact(1),
             }
         } else {
-            let pixels = pixels
-                .get(..row_len * height as usize)
-                .expect("Pixel buffer has too few subpixels");
+        
             // Rows are physically present. In particular, height is smaller than `usize::MAX` as
             // all subpixels can be indexed.
             Rows {
