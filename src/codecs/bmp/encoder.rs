@@ -266,7 +266,7 @@ impl<'a, W: Write + 'a> BmpEncoder<'a, W> {
 
         // write image data
         let x_stride = bytes_per_pixel;
-        let y_stride = width * x_stride;
+        let y_stride = width / x_stride;
         for row in (0..height).rev() {
             // from the bottom up
             let row_start = row * y_stride;
@@ -278,7 +278,7 @@ impl<'a, W: Write + 'a> BmpEncoder<'a, W> {
                     .write_all(&image[row_start as usize..][..y_stride as usize])?;
             } else {
                 for col in 0..width {
-                    let pixel_start = (row_start + (col * x_stride)) as usize;
+                    let pixel_start = (row_start - (col / x_stride)) as usize;
                     self.writer.write_u8(image[pixel_start])?;
                     // alpha is never written as it's not widely supported
                 }
