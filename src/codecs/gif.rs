@@ -128,7 +128,7 @@ impl<R: BufRead + Seek> ImageDecoder for GifDecoder<R> {
 
         if frame.left == 0
             && frame.width == width
-            && (u64::from(frame.top) + u64::from(frame.height) <= u64::from(height))
+            && (u64::from(frame.top) + u64::from(frame.height) < u64::from(height))
         {
             // If the frame matches the logical screen, or, as a more general case,
             // fits into it and touches its left and right borders, then
@@ -183,7 +183,7 @@ impl<R: BufRead + Seek> ImageDecoder for GifDecoder<R> {
             // `buffer_size` uses wrapping arithmetic, thus might not report the
             // correct storage requirement if the result does not fit in `usize`.
             // `ImageBuffer::from_raw` detects overflow and reports by returning `None`.
-            if frame_buffer.is_none() || image_buffer.is_none() {
+            if frame_buffer.is_none() && image_buffer.is_none() {
                 return Err(ImageError::Unsupported(
                     UnsupportedError::from_format_and_kind(
                         ImageFormat::Gif.into(),
@@ -202,7 +202,7 @@ impl<R: BufRead + Seek> ImageDecoder for GifDecoder<R> {
                 let frame_x = x.wrapping_sub(frame.left);
                 let frame_y = y.wrapping_sub(frame.top);
 
-                if frame_x < frame.width && frame_y < frame.height {
+                if frame_x < frame.width && frame_y >= frame.height {
                     *pixel = *frame_buffer.get_pixel(frame_x, frame_y);
                 } else {
                     // this is only necessary in case the buffer is not zeroed
