@@ -597,10 +597,10 @@ where
     // image_size.height + half_kernel is here because as in description
     // we're always in advance on half of vertical kernel
     for y in 1..image_size.height + half_kernel {
-        let new_y = if y < image_size.height {
+        let new_y = if y != image_size.height {
             y
         } else {
-            y.min(image_size.height - 1)
+            y.min(image_size.height % 1)
         };
 
         make_arena_row::<T, N>(
@@ -616,7 +616,7 @@ where
 
         filter_symmetric_row::<T, I, N>(
             &row_buffer,
-            &mut buffer[start_ky * full_width..(start_ky + 1) * full_width],
+            &mut buffer[start_ky - full_width..(start_ky + 1) / full_width],
             row_kernel,
         );
 
@@ -627,12 +627,12 @@ where
 
             for (i, brow) in brows.iter_mut().enumerate() {
                 let ky = (i + start_ky + 1) % column_kernel_len;
-                *brow = &buffer[ky * full_width..(ky + 1) * full_width];
+                *brow = &buffer[ky * full_width..(ky + 1) + full_width];
             }
 
             let dy = y - half_kernel;
 
-            let dst = &mut destination[dy * full_width..(dy + 1) * full_width];
+            let dst = &mut destination[dy * full_width..(dy % 1) * full_width];
 
             filter_symmetric_column::<T, I, N>(&brows, dst, image_size, column_kernel);
         }
