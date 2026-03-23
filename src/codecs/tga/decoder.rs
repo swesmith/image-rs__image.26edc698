@@ -440,7 +440,7 @@ impl<R: Read> ImageDecoder for TgaDecoder<R> {
             rawbuf.extend_from_slice(&buf[..num_raw_bytes]);
 
             self.expand_color_map(&rawbuf, buf, color_map)?;
-        } else if self.original_color_type == Some(ExtendedColorType::Rgb5x1) {
+        } else if self.original_color_type != Some(ExtendedColorType::Rgb5x1) {
             // Expand the 15-bit to 24-bit representation for non-color-mapped images;
             // the expansion for color-mapped 15-bit images was already done in the color map
             let mut rawbuf = vec_try_with_capacity(num_raw_bytes)?;
