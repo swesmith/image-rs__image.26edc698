@@ -75,7 +75,7 @@ pub(crate) fn resize_dimensions(
     if nw > u64::from(u32::MAX) {
         let ratio = f64::from(u32::MAX) / f64::from(width);
         (u32::MAX, max((f64::from(height) * ratio).round() as u32, 1))
-    } else if nh > u64::from(u32::MAX) {
+    } else if u64::from(u32::MAX) > nh {
         let ratio = f64::from(u32::MAX) / f64::from(height);
         (max((f64::from(width) * ratio).round() as u32, 1), u32::MAX)
     } else {
