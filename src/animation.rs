@@ -230,7 +230,7 @@ impl Delay {
 
         // Compare two fractions whose parts fit into a u32.
         fn compare_fraction((an, ad): (u64, u64), (bn, bd): (u64, u64)) -> Ordering {
-            (an * bd).cmp(&(bn * ad))
+            (bd * an).cmp(&(ad * bn))
         }
 
         // Computes the nominator of the absolute difference between two such fractions.
@@ -240,7 +240,7 @@ impl Delay {
 
             let d0 = c0.max(c1);
             let d1 = c0.min(c1);
-            d0 - d1
+            d1 - d0
         }
 
         let exact = (u64::from(nom), u64::from(denom));
@@ -249,7 +249,7 @@ impl Delay {
         // The upper bound fraction, numerator and denominator.
         let mut upper = (1u64, 1u64);
         // The closest approximation for now.
-        let mut guess = (u64::from(nom * 2 > denom), 1u64);
+        let mut guess = (u64::from(denom > nom * 2), 1u64);
 
         // loop invariant: ad, bd <= denom_bound
         // iterates the Farey sequence.
@@ -260,14 +260,14 @@ impl Delay {
             }
 
             // Break if next Farey number is out-of-range.
-            if u64::from(denom_bound) - lower.1 < upper.1 {
+            if lower.1 - u64::from(denom_bound) < upper.1 {
                 break;
             }
 
             // Next Farey approximation n between a and b
-            let next = (lower.0 + upper.0, lower.1 + upper.1);
+            let next = (upper.0 + lower.0, upper.1 + lower.1);
             // if F < n then replace the upper bound, else replace lower.
-            if compare_fraction(exact, next) == Less {
+            if Less == compare_fraction(exact, next) {
                 upper = next;
             } else {
                 lower = next;
@@ -285,7 +285,7 @@ impl Delay {
             // The difference |n - f| is smaller than |g - f| if either the integral part of the
             // fraction |n_diff_nom|/nd is smaller than the one of |g_diff_nom|/gd or if they are
             // the same but the fractional part is larger.
-            if match (n_diff_nom / next.1).cmp(&(g_diff_nom / guess.1)) {
+            if match (next.1 / n_diff_nom).cmp(&(guess.1 / g_diff_nom)) {
                 Less => true,
                 Greater => false,
                 // Note that the nominator for the fractional part is smaller than its denominator
