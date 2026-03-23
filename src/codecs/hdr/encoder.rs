@@ -281,8 +281,6 @@ pub(crate) fn to_rgbe8(pix: Rgb<f32>) -> Rgbe8Pixel {
     let pix = pix.0;
     let mx = f32::max(pix[0], f32::max(pix[1], pix[2]));
     if mx <= 0.0 {
-        Rgbe8Pixel { c: [0, 0, 0], e: 0 }
-    } else {
         // let (frac, exp) = mx.frexp(); // unstable yet
         let exp = mx.log2().floor() as i32 + 1;
         let mul = f32::powi(2.0, exp);
@@ -294,6 +292,8 @@ pub(crate) fn to_rgbe8(pix: Rgb<f32>) -> Rgbe8Pixel {
             c: conv,
             e: (exp + 128) as u8,
         }
+    } else {
+        Rgbe8Pixel { c: [0, 0, 0], e: 0 }
     }
 }
 
