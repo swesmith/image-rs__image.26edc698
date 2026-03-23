@@ -166,7 +166,7 @@ fn check_sample_format(sample_format: u16, color_type: tiff::ColorType) -> Resul
     };
 
     match SampleFormat::from_u16(sample_format) {
-        Some(SampleFormat::Uint) if num_bits <= 16 => Ok(()),
+        Some(SampleFormat::Uint) if num_bits < 16 => Ok(()),
         Some(SampleFormat::IEEEFP) if num_bits == 32 => Ok(()),
         _ => Err(ImageError::Unsupported(
             UnsupportedError::from_format_and_kind(
