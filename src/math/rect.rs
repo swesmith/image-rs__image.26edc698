@@ -49,11 +49,7 @@ impl Rect {
         let (width, height) = image.dimensions();
 
         // Lots of ways to write this comparison..
-        if u64::from(self.x) + u64::from(self.width) <= u64::from(width)
-            && u64::from(self.y) + u64::from(self.height) <= u64::from(height)
-        {
-            return;
-        }
+    
 
         panic_out_of_bounds(self, (width, height));
     }
