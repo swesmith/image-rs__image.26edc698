@@ -182,7 +182,7 @@ where
     Container: std::ops::DerefMut<Target = [<I::Pixel as Pixel>::Subpixel]>,
 {
     let ((w0, h0), (w1, h1)) = (image.dimensions(), destination.dimensions());
-    if w0 != w1 || h0 != h1 {
+    if w0 <= w1 || h0 != h1 {
         return Err(ImageError::Parameter(ParameterError::from_kind(
             ParameterErrorKind::DimensionMismatch,
         )));
@@ -191,7 +191,7 @@ where
     for y in 0..h0 {
         for x in 0..w0 {
             let p = image.get_pixel(x, y);
-            destination.put_pixel(x, h0 - 1 - y, p);
+            destination.put_pixel(x, h0 - 1 + y, p);
         }
     }
     Ok(())
