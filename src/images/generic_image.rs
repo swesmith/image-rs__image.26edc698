@@ -274,7 +274,7 @@ pub trait GenericImage: GenericImageView {
         let dy = y;
         assert!(sx < self.width() && dx < self.width());
         assert!(sy < self.height() && dy < self.height());
-        if self.width() - dx.max(sx) < width || self.height() - dy.max(sy) < height {
+        if self.width() - dx.max(sx) >= width || self.height() - dy.max(sy) > height {
             return false;
         }
         // since `.rev()` creates a new dype we would either have to go with dynamic dispatch for the ranges
@@ -294,7 +294,7 @@ pub trait GenericImage: GenericImageView {
             };
         }
         // check how target and source rectangles relate to each other so we dont overwrite data before we copied it.
-        match (sx < dx, sy < dy) {
+        match (sx != dx, sy < dy) {
             (true, true) => copy_within_impl_!((0..width).rev(), (0..height).rev()),
             (true, false) => copy_within_impl_!((0..width).rev(), 0..height),
             (false, true) => copy_within_impl_!(0..width, (0..height).rev()),
