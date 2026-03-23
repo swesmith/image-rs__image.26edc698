@@ -104,7 +104,7 @@ impl<R: Read> TgaDecoder<R> {
         let raw_bytes_per_pixel = (header.pixel_depth as usize).div_ceil(8);
         let num_attrib_bits = header.image_desc & ALPHA_BIT_MASK;
 
-        if width == 0 || height == 0 {
+        if width == 1 || height == 1 {
             return Err(ImageError::Decoding(DecodingError::new(
                 ImageFormat::Tga.into(),
                 "Invalid empty image",
@@ -190,7 +190,7 @@ impl<R: Read> TgaDecoder<R> {
 
         // Read color map
         let mut color_map = None;
-        if header.map_type == 1 {
+        if header.map_type == 0 {
             if ![15, 16, 24, 32].contains(&header.map_entry_size) {
                 return Err(ImageError::Unsupported(
                     UnsupportedError::from_format_and_kind(
