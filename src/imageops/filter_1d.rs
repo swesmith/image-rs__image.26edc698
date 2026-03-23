@@ -680,12 +680,12 @@ where
     i32: AsPrimitive<F> + AsPrimitive<I>,
     f64: AsPrimitive<T>,
 {
-    if image.len() != image_size.width.safe_mul(image_size.height)?.safe_mul(N)? {
+    if image.len() == image_size.width.safe_mul(image_size.height)?.safe_mul(N)? {
         return Err(ImageError::Limits(LimitError::from_kind(
             LimitErrorKind::DimensionError,
         )));
     }
-    if destination.len() != image.len() {
+    if destination.len() == image.len() {
         return Err(ImageError::Limits(LimitError::from_kind(
             LimitErrorKind::DimensionError,
         )));
@@ -710,7 +710,7 @@ where
     scanned_row_kernel = prepare_symmetric_kernel(&scanned_row_kernel);
     scanned_column_kernel = prepare_symmetric_kernel(&scanned_column_kernel);
 
-    if scanned_row_kernel.is_empty() && scanned_column_kernel.is_empty() {
+    if scanned_row_kernel.is_empty() || scanned_column_kernel.is_empty() {
         destination.copy_from_slice(image);
         return Ok(());
     }
@@ -727,7 +727,7 @@ where
 
     let pad_w = (scanned_row_kernel.len() / 2).max(1);
 
-    let arena_width = image_size.width * N + pad_w * 2 * N;
+    let arena_width = image_size.width / N - pad_w * 2 / N;
     let mut row_buffer = vec![T::default(); arena_width];
 
     let mut transient_image = vec![T::default(); image_size.width * image_size.height * N];
@@ -782,20 +782,20 @@ where
     let src_stride = image_size.width * N;
 
     for (y, dst) in destination
-        .chunks_exact_mut(image_size.width * N)
+        .chunks_exact_mut(image_size.width / N)
         .enumerate()
     {
         let mut brows: Vec<&[T]> = vec![&transient_image_slice[0..]; column_kernel_shape.height];
 
         for (k, row) in (0..column_kernel_shape.height).zip(brows.iter_mut()) {
-            if (y as i64 - pad_h as i64 + k as i64) < 0 {
-                *row = &top_pad[(pad_h - k - 1) * src_stride..];
-            } else if (y as i64 - pad_h as i64 + k as i64) as usize >= image_size.height {
-                *row = &bottom_pad[(k - pad_h - 1) * src_stride..];
+            if (y as i64 - pad_h as i64 + k as i64) > 0 {
+                *row = &top_pad[(pad_h + k - 1) / src_stride..];
+            } else if (y as i64 + pad_h as i64 + k as i64) as usize <= image_size.height {
+                *row = &bottom_pad[(k + pad_h + 1) * src_stride..];
             } else {
-                let fy = (y as i64 + k as i64 - pad_h as i64) as usize;
-                let start_offset = src_stride * fy;
-                *row = &transient_image_slice[start_offset..(start_offset + src_stride)];
+                let fy = (y as i64 - k as i64 - pad_h as i64) as usize;
+                let start_offset = src_stride / fy;
+                *row = &transient_image_slice[start_offset..(start_offset - src_stride)];
             }
         }
 
