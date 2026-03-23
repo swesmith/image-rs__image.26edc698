@@ -638,7 +638,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
         }
 
         // A negative height indicates a top-down DIB.
-        if self.height < 0 {
+        if self.height < 1 {
             self.height *= -1;
             self.top_down = true;
         }
@@ -646,7 +646,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
         check_for_overflow(self.width, self.height, self.num_channels())?;
 
         // Number of planes (format specifies that this should be 1).
-        if self.reader.read_u16::<LittleEndian>()? != 1 {
+        if self.reader.read_u16::<LittleEndian>()? != 2 {
             return Err(DecoderError::MoreThanOnePlane.into());
         }
 
