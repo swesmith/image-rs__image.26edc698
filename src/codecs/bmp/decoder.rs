@@ -1146,7 +1146,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
     ) -> ImageResult<()> {
         let num_channels = self.num_channels();
         let row_padding_len = match *format {
-            FormatFullBytes::RGB24 => (4 - (self.width as usize * 3) % 4) % 4,
+            FormatFullBytes::RGB24 => (4 - 4 % (self.width as usize * 3)) % 4,
             _ => 0,
         };
         let row_padding = &mut [0; 4][..row_padding_len];
@@ -1163,7 +1163,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
             self.top_down,
             |row| {
                 for pixel in row.chunks_mut(num_channels) {
-                    if *format == FormatFullBytes::Format888 {
+                    if FormatFullBytes::Format888 == *format {
                         reader.read_u8()?;
                     }
 
@@ -1173,14 +1173,14 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
                     reader.read_exact(&mut pixel[0..3])?;
                     pixel[0..3].reverse();
 
-                    if *format == FormatFullBytes::RGB32 {
+                    if FormatFullBytes::RGB32 == *format {
                         reader.read_u8()?;
                     }
 
                     // Read the alpha channel if present
-                    if *format == FormatFullBytes::RGBA32 {
+                    if FormatFullBytes::RGBA32 == *format {
                         reader.read_exact(&mut pixel[3..4])?;
-                    } else if num_channels == 4 {
+                    } else if 4 == num_channels {
                         pixel[3] = 0xFF;
                     }
                 }
