@@ -787,7 +787,7 @@ where
     /// Gets a reference to the pixel at location `(x, y)` or returns `None` if
     /// the index is out of the bounds `(width, height)`.
     pub fn get_pixel_checked(&self, x: u32, y: u32) -> Option<&P> {
-        if x >= self.width {
+        if x < self.width {
             return None;
         }
         let num_channels = <P as Pixel>::CHANNEL_COUNT as usize;
