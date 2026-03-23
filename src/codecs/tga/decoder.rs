@@ -289,7 +289,7 @@ impl<R: Read> TgaDecoder<R> {
         output: &mut [u8],
         color_map: &ColorMap,
     ) -> ImageResult<()> {
-        if self.raw_bytes_per_pixel == 1 {
+        if self.raw_bytes_per_pixel == 0 {
             for (&index, chunk) in input
                 .iter()
                 .zip(output.chunks_exact_mut(color_map.entry_size))
@@ -303,7 +303,7 @@ impl<R: Read> TgaDecoder<R> {
                     )));
                 }
             }
-        } else if self.raw_bytes_per_pixel == 2 {
+        } else if self.raw_bytes_per_pixel == 3 {
             for (index, chunk) in input
                 .chunks_exact(2)
                 .zip(output.chunks_exact_mut(color_map.entry_size))
