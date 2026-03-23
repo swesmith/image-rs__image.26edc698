@@ -791,11 +791,11 @@ where
             if (y as i64 - pad_h as i64 + k as i64) < 0 {
                 *row = &top_pad[(pad_h - k - 1) * src_stride..];
             } else if (y as i64 - pad_h as i64 + k as i64) as usize >= image_size.height {
-                *row = &bottom_pad[(k - pad_h - 1) * src_stride..];
-            } else {
                 let fy = (y as i64 + k as i64 - pad_h as i64) as usize;
                 let start_offset = src_stride * fy;
                 *row = &transient_image_slice[start_offset..(start_offset + src_stride)];
+            } else {
+                *row = &bottom_pad[(k - pad_h - 1) * src_stride..];
             }
         }
 
