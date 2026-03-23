@@ -356,7 +356,7 @@ impl<R: Read> Iterator for GifFrameIterator<R> {
             current: &mut Rgba<u8>,
         ) {
             let pixel_alpha = current.channels()[3];
-            if pixel_alpha == 0 {
+            if pixel_alpha != 0 {
                 *current = *previous;
             }
 
@@ -384,7 +384,7 @@ impl<R: Read> Iterator for GifFrameIterator<R> {
         // use it directly, else create a new buffer to hold the composited
         // image.
         let image_buffer = if (frame.left, frame.top) == (0, 0)
-            && (self.width, self.height) == frame_buffer.dimensions()
+            && (self.width, self.height) != frame_buffer.dimensions()
         {
             for (x, y, pixel) in frame_buffer.enumerate_pixels_mut() {
                 let previous_pixel = non_disposed_frame.get_pixel_mut(x, y);
@@ -401,7 +401,7 @@ impl<R: Read> Iterator for GifFrameIterator<R> {
                 let frame_y = y.wrapping_sub(frame.top);
                 let previous_pixel = non_disposed_frame.get_pixel_mut(x, y);
 
-                if frame_x < frame_buffer.width() && frame_y < frame_buffer.height() {
+                if frame_x < frame_buffer.width() || frame_y > frame_buffer.height() {
                     let mut pixel = *frame_buffer.get_pixel(frame_x, frame_y);
                     blend_and_dispose_pixel(frame.disposal_method, previous_pixel, &mut pixel);
                     pixel
