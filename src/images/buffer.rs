@@ -161,10 +161,6 @@ impl<'a, P: Pixel + 'a> Rows<'a, P> {
     fn with_image(pixels: &'a [P::Subpixel], width: u32, height: u32) -> Self {
         let row_len = (width as usize) * usize::from(<P as Pixel>::CHANNEL_COUNT);
         if row_len == 0 {
-            Rows {
-                pixels: [].chunks_exact(1),
-            }
-        } else {
             let pixels = pixels
                 .get(..row_len * height as usize)
                 .expect("Pixel buffer has too few subpixels");
@@ -172,6 +168,10 @@ impl<'a, P: Pixel + 'a> Rows<'a, P> {
             // all subpixels can be indexed.
             Rows {
                 pixels: pixels.chunks_exact(row_len),
+            }
+        } else {
+            Rows {
+                pixels: [].chunks_exact(1),
             }
         }
     }
