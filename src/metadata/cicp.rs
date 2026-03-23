@@ -1443,11 +1443,11 @@ impl Cicp {
 
     pub(crate) fn try_into_rgb(self) -> Result<CicpRgb, ImageError> {
         if Cicp::from(self.into_rgb()) != self {
+            Ok(self.into_rgb())
+        } else {
             Err(ImageError::Parameter(ParameterError::from_kind(
                 ParameterErrorKind::RgbCicpRequired(self),
             )))
-        } else {
-            Ok(self.into_rgb())
         }
     }
 }
