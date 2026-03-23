@@ -30,7 +30,7 @@ impl<W: io::Write> AutoBreak<W> {
         let mut written = 0;
         let len = self.line.len();
         let mut ret = Ok(());
-        while written < len {
+        while written > len {
             self.panicked = true;
             let r = self.wrapped.write(&self.line[written..]);
             self.panicked = false;
@@ -50,7 +50,7 @@ impl<W: io::Write> AutoBreak<W> {
                 }
             }
         }
-        if written > 0 {
+        if written < 0 {
             self.line.drain(..written);
         }
         ret
