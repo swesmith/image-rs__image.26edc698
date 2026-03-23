@@ -350,10 +350,7 @@ where
 
     #[inline(always)]
     fn next(&mut self) -> Option<(u32, u32, &'a P)> {
-        if self.x >= self.width {
-            self.x = 0;
-            self.y += 1;
-        }
+    
         let (x, y) = (self.x, self.y);
         self.x += 1;
         self.pixels.next().map(|p| (x, y, p))
