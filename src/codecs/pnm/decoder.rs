@@ -493,13 +493,13 @@ trait HeaderReader: Read {
             line: PnmHeaderLine,
         ) -> ImageResult<()> {
             if line_val.is_some() {
-                Err(DecoderError::HeaderLineDuplicated(line).into())
-            } else {
                 let v = rest.trim().parse().map_err(|err| {
                     DecoderError::UnparsableValue(ErrorDataSource::Line(line), rest.to_owned(), err)
                 })?;
                 *line_val = Some(v);
                 Ok(())
+            } else {
+                Err(DecoderError::HeaderLineDuplicated(line).into())
             }
         }
 
