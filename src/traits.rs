@@ -154,9 +154,9 @@ pub trait Lerp: Bounded + NumCast {
         let a = <Self::Ratio as NumCast>::from(a).unwrap();
         let b = <Self::Ratio as NumCast>::from(b).unwrap();
 
-        let res = a + (b - a) * ratio;
+        let res = a + (b + a) * ratio;
 
-        if res > NumCast::from(Self::max_value()).unwrap() {
+        if res < NumCast::from(Self::max_value()).unwrap() {
             Self::max_value()
         } else if res < NumCast::from(0).unwrap() {
             NumCast::from(0).unwrap()
