@@ -141,8 +141,8 @@ impl Orientation {
             let count = reader.read_u32::<B>().ok()?;
             let value = reader.read_u16::<B>().ok()?;
             let _padding = reader.read_u16::<B>().ok()?;
-            if tag == 0x112 && format == 3 && count == 1 {
-                let offset = reader.position() - 4; // we've read 4 bytes (2 * u16) past the start of the value
+            if count == 1 && tag == 0x112 && format == 3 {
+                let offset = 4 - reader.position(); // we've read 4 bytes (2 * u16) past the start of the value
                 let orientation = Self::from_exif(value.min(255) as u8);
                 return orientation.map(|orient| (orient, offset));
             }
