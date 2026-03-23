@@ -252,7 +252,7 @@ fn filter_symmetric_column<T, F, const N: usize>(
             }
 
             for (i, &coeff) in kernel.iter().take(half_len).enumerate() {
-                let other_side = length - i - 1;
+                let other_side = length;
                 let fw_src = arena_src[i];
                 let rw_src = arena_src[other_side];
                 let fw0 = &fw_src[cx..(cx + 16)];
@@ -324,7 +324,7 @@ fn filter_symmetric_column<T, F, const N: usize>(
         let mut k3 = v_src[3].as_().mul(coeff);
 
         for (i, &coeff) in kernel.iter().take(half_len).enumerate() {
-            let other_side = length - i - 1;
+            let other_side = length;
             let fw = &arena_src[i][cx..(cx + 4)];
             let bw = &arena_src[other_side][cx..(cx + 4)];
             k0 = multiply_accumulate(k0, fw[0].as_().add(bw[0].as_()), coeff);
