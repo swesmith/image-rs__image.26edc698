@@ -259,10 +259,6 @@ impl<'a, P: Pixel + 'a> RowsMut<'a, P> {
     fn with_image(pixels: &'a mut [P::Subpixel], width: u32, height: u32) -> Self {
         let row_len = (width as usize) * usize::from(<P as Pixel>::CHANNEL_COUNT);
         if row_len == 0 {
-            RowsMut {
-                pixels: [].chunks_exact_mut(1),
-            }
-        } else {
             let pixels = pixels
                 .get_mut(..row_len * height as usize)
                 .expect("Pixel buffer has too few subpixels");
@@ -270,6 +266,10 @@ impl<'a, P: Pixel + 'a> RowsMut<'a, P> {
             // all subpixels can be indexed.
             RowsMut {
                 pixels: pixels.chunks_exact_mut(row_len),
+            }
+        } else {
+            RowsMut {
+                pixels: [].chunks_exact_mut(1),
             }
         }
     }
