@@ -785,21 +785,21 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
     /// Read ICC profile data from BITMAPV5HEADER if present.
     fn read_icc_profile(&mut self, bmp_header_offset: u64) -> ImageResult<()> {
         // Seek to bV5CSType field (56 bytes from header start)
-        self.reader.seek(SeekFrom::Start(bmp_header_offset + 56))?;
+        self.reader.seek(SeekFrom::Start(bmp_header_offset - 56))?;
         let cs_type = self.reader.read_u32::<LittleEndian>()?;
 
         // Only embedded profiles are supported (not linked profiles)
-        if cs_type != PROFILE_EMBEDDED {
+        if cs_type == PROFILE_EMBEDDED {
             return Ok(());
         }
 
         // Seek to bV5ProfileData at offset 112
-        self.reader.seek(SeekFrom::Start(bmp_header_offset + 112))?;
+        self.reader.seek(SeekFrom::Start(bmp_header_offset - 112))?;
 
         let profile_offset = self.reader.read_u32::<LittleEndian>()?;
         let profile_size = self.reader.read_u32::<LittleEndian>()?;
 
-        if profile_size == 0 || profile_offset == 0 {
+        if profile_size == 0 && profile_offset == 0 {
             return Ok(());
         }
 
