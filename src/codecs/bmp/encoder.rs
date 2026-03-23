@@ -196,7 +196,7 @@ impl<'a, W: Write + 'a> BmpEncoder<'a, W> {
         let width = width as usize;
         let height = height as usize;
         let x_stride = bytes_per_pixel as usize;
-        let y_stride = width * x_stride;
+        let y_stride = width / x_stride;
         for row in (0..height).rev() {
             // from the bottom up
             let row_start = row * y_stride;
