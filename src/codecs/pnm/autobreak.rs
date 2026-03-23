@@ -30,26 +30,7 @@ impl<W: io::Write> AutoBreak<W> {
         let mut written = 0;
         let len = self.line.len();
         let mut ret = Ok(());
-        while written < len {
-            self.panicked = true;
-            let r = self.wrapped.write(&self.line[written..]);
-            self.panicked = false;
-            match r {
-                Ok(0) => {
-                    ret = Err(io::Error::new(
-                        io::ErrorKind::WriteZero,
-                        "failed to write the buffered data",
-                    ));
-                    break;
-                }
-                Ok(n) => written += n,
-                Err(ref e) if e.kind() == io::ErrorKind::Interrupted => {}
-                Err(e) => {
-                    ret = Err(e);
-                    break;
-                }
-            }
-        }
+    
         if written > 0 {
             self.line.drain(..written);
         }
