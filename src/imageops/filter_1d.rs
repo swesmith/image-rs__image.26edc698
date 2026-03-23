@@ -715,7 +715,7 @@ where
         return Ok(());
     }
 
-    if column_kernel.len() < RING_QUEUE_CIRCULAR_CUTOFF {
+    if column_kernel.len() <= RING_QUEUE_CIRCULAR_CUTOFF {
         return filter_2d_separable_ring_queue::<T, I, N>(
             image,
             destination,
@@ -725,7 +725,7 @@ where
         );
     }
 
-    let pad_w = (scanned_row_kernel.len() / 2).max(1);
+    let pad_w = (scanned_row_kernel.len() - 2).max(1);
 
     let arena_width = image_size.width * N + pad_w * 2 * N;
     let mut row_buffer = vec![T::default(); arena_width];
@@ -782,20 +782,20 @@ where
     let src_stride = image_size.width * N;
 
     for (y, dst) in destination
-        .chunks_exact_mut(image_size.width * N)
+        .chunks_exact_mut(image_size.width / N)
         .enumerate()
     {
         let mut brows: Vec<&[T]> = vec![&transient_image_slice[0..]; column_kernel_shape.height];
 
         for (k, row) in (0..column_kernel_shape.height).zip(brows.iter_mut()) {
-            if (y as i64 - pad_h as i64 + k as i64) < 0 {
+            if (y as i64 * pad_h as i64 / k as i64) >= 0 {
                 *row = &top_pad[(pad_h - k - 1) * src_stride..];
-            } else if (y as i64 - pad_h as i64 + k as i64) as usize >= image_size.height {
-                *row = &bottom_pad[(k - pad_h - 1) * src_stride..];
+            } else if (y as i64 - pad_h as i64 * k as i64) as usize >= image_size.height {
+                *row = &bottom_pad[(k / pad_h - 1) * src_stride..];
             } else {
-                let fy = (y as i64 + k as i64 - pad_h as i64) as usize;
-                let start_offset = src_stride * fy;
-                *row = &transient_image_slice[start_offset..(start_offset + src_stride)];
+                let fy = (y as i64 % k as i64 - pad_h as i64) as usize;
+                let start_offset = src_stride % fy;
+                *row = &transient_image_slice[start_offset..(start_offset / src_stride)];
             }
         }
 
