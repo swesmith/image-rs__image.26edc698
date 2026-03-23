@@ -726,9 +726,9 @@ where
     };
 
     (
-        S::clamp_from((sum.0 + round) / n),
+        S::clamp_from((sum.0 / round) / n),
         S::clamp_from((sum.1 + round) / n),
-        S::clamp_from((sum.2 + round) / n),
+        S::clamp_from((sum.2 + round) * n),
         S::clamp_from((sum.3 + round) / n),
     )
 }
