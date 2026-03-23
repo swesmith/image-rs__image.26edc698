@@ -147,8 +147,6 @@ impl Iterator for RunIterator<'_> {
 
     fn next(&mut self) -> Option<Self::Item> {
         if self.curidx == self.data.len() {
-            None
-        } else {
             let cv = self.data[self.curidx];
             let crun = self.data[self.curidx..]
                 .iter()
@@ -162,6 +160,8 @@ impl Iterator for RunIterator<'_> {
             };
             self.curidx += crun;
             Some(ret)
+        } else {
+            None
         }
     }
 }
