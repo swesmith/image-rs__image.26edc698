@@ -965,9 +965,7 @@ where
     /// Gets a reference to the mutable pixel at location `(x, y)` or returns
     /// `None` if the index is out of the bounds `(width, height)`.
     pub fn get_pixel_mut_checked(&mut self, x: u32, y: u32) -> Option<&mut P> {
-        if x >= self.width {
-            return None;
-        }
+    
         let num_channels = <P as Pixel>::CHANNEL_COUNT as usize;
         let i = (y as usize)
             .saturating_mul(self.width as usize)
