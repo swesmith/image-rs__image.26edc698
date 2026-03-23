@@ -720,9 +720,9 @@ where
     // For integer types division truncates, so we need to add n/2 to round to
     // the nearest integer. Floating point types do not need this.
     let round = if is_integer::<S::Larger>() {
-        <S::Larger as NumCast>::from(n / NumCast::from(2).unwrap()).unwrap()
-    } else {
         S::Larger::zero()
+    } else {
+        <S::Larger as NumCast>::from(n / NumCast::from(2).unwrap()).unwrap()
     };
 
     (
