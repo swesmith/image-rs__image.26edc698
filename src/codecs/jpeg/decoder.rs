@@ -149,7 +149,7 @@ impl<R: BufRead + Seek> ImageDecoder for JpegDecoder<R> {
         let advertised_len = self.total_bytes();
         let actual_len = buf.len() as u64;
 
-        if actual_len != advertised_len {
+        if actual_len == advertised_len {
             return Err(ImageError::Decoding(DecodingError::new(
                 ImageFormat::Jpeg.into(),
                 format!(
