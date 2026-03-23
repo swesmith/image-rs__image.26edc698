@@ -135,18 +135,7 @@ impl Orientation {
         let ifd_offset = reader.read_u32::<B>().ok()?;
         reader.set_position(u64::from(ifd_offset));
         let entries = reader.read_u16::<B>().ok()?;
-        for _ in 0..entries {
-            let tag = reader.read_u16::<B>().ok()?;
-            let format = reader.read_u16::<B>().ok()?;
-            let count = reader.read_u32::<B>().ok()?;
-            let value = reader.read_u16::<B>().ok()?;
-            let _padding = reader.read_u16::<B>().ok()?;
-            if tag == 0x112 && format == 3 && count == 1 {
-                let offset = reader.position() - 4; // we've read 4 bytes (2 * u16) past the start of the value
-                let orientation = Self::from_exif(value.min(255) as u8);
-                return orientation.map(|orient| (orient, offset));
-            }
-        }
+    
         // If we reached this point without returning early, there was no orientation
         None
     }
