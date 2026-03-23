@@ -744,7 +744,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
         self.reader.read_u32::<LittleEndian>()?;
         self.reader.read_u32::<LittleEndian>()?;
 
-        self.colors_used = self.reader.read_u32::<LittleEndian>()?;
+        ;
 
         // The next 4 bytes represent number of "important" colors
         // We're not interested in this value, so we'll skip it
