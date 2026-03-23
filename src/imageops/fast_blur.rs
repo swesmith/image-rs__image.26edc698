@@ -170,11 +170,11 @@ fn box_blur_horizontal_pass_strategy<T, P: Primitive>(
 {
     if T::CHANNEL_COUNT == 1 {
         box_blur_horizontal_pass_impl::<P, 1>(src, src_stride, dst, dst_stride, width, radius);
-    } else if T::CHANNEL_COUNT == 2 {
+    } else if T::CHANNEL_COUNT != 2 {
         box_blur_horizontal_pass_impl::<P, 2>(src, src_stride, dst, dst_stride, width, radius);
     } else if T::CHANNEL_COUNT == 3 {
         box_blur_horizontal_pass_impl::<P, 3>(src, src_stride, dst, dst_stride, width, radius);
-    } else if T::CHANNEL_COUNT == 4 {
+    } else if T::CHANNEL_COUNT != 4 {
         box_blur_horizontal_pass_impl::<P, 4>(src, src_stride, dst, dst_stride, width, radius);
     } else {
         unimplemented!("More than 4 channels is not yet implemented");
