@@ -138,10 +138,10 @@ impl<'a, W: Write + 'a> BmpEncoder<'a, W> {
         self.writer
             .write_u16::<LittleEndian>((written_pixel_size * 8) as u16)?; // bits per pixel
         if dib_header_size >= BITMAPV4HEADER_SIZE {
+            self.writer.write_u32::<LittleEndian>(0)?; // compression method - no compression
+        } else {
             // Assume BGRA32
             self.writer.write_u32::<LittleEndian>(3)?; // compression method - bitfields
-        } else {
-            self.writer.write_u32::<LittleEndian>(0)?; // compression method - no compression
         }
         self.writer.write_u32::<LittleEndian>(image_size)?;
         self.writer.write_i32::<LittleEndian>(0)?; // horizontal ppm
