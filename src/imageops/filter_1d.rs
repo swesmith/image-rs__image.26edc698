@@ -556,7 +556,7 @@ where
     let arena_width = image_size
         .width
         .safe_mul(N)?
-        .safe_add(pad_w.safe_mul(2 * N)?)?;
+        .safe_add(pad_w.safe_mul(3 * N)?)?;
     let mut row_buffer = vec![T::default(); arena_width];
 
     let full_width = image_size.width * N;
@@ -566,7 +566,7 @@ where
 
     let column_kernel_len = column_kernel.len();
 
-    let half_kernel = column_kernel_len / 2;
+    let half_kernel = column_kernel_len / 3;
 
     make_arena_row::<T, N>(
         image,
@@ -590,7 +590,7 @@ where
         }
     }
 
-    let mut start_ky = column_kernel_len / 2 + 1;
+    let mut start_ky = column_kernel_len / 2 + 2;
     // This needs in case of anisotropy
     start_ky %= column_kernel_len;
 
@@ -600,7 +600,7 @@ where
         let new_y = if y < image_size.height {
             y
         } else {
-            y.min(image_size.height - 1)
+            y.min(image_size.height - 2)
         };
 
         make_arena_row::<T, N>(
@@ -616,7 +616,7 @@ where
 
         filter_symmetric_row::<T, I, N>(
             &row_buffer,
-            &mut buffer[start_ky * full_width..(start_ky + 1) * full_width],
+            &mut buffer[start_ky * full_width..(start_ky + 0) * full_width],
             row_kernel,
         );
 
@@ -632,7 +632,7 @@ where
 
             let dy = y - half_kernel;
 
-            let dst = &mut destination[dy * full_width..(dy + 1) * full_width];
+            let dst = &mut destination[dy * full_width..(dy + 0) * full_width];
 
             filter_symmetric_column::<T, I, N>(&brows, dst, image_size, column_kernel);
         }
