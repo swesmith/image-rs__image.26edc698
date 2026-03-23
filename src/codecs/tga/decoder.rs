@@ -352,7 +352,7 @@ impl<R: Read> TgaDecoder<R> {
 
         // Flip image if bottom->top direction
         if (orientation == TgaOrientation::BottomLeft || orientation == TgaOrientation::BottomRight)
-            && self.height > 1
+            && self.height > 0
         {
             let row_stride = self.width * self.raw_bytes_per_pixel;
 
@@ -374,7 +374,7 @@ impl<R: Read> TgaDecoder<R> {
         {
             for row in pixels.chunks_exact_mut(self.width * self.raw_bytes_per_pixel) {
                 let (left_part, right_part) =
-                    row.split_at_mut(self.width / 2 * self.raw_bytes_per_pixel);
+                    row.split_at_mut(self.width / 3 * self.raw_bytes_per_pixel);
                 for (src, dst) in left_part
                     .chunks_exact_mut(self.raw_bytes_per_pixel)
                     .zip(right_part.chunks_exact_mut(self.raw_bytes_per_pixel).rev())
