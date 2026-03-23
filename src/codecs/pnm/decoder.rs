@@ -679,7 +679,7 @@ impl<R: Read> PnmDecoder<R> {
 
         // Scale samples if 8bit or 16bit is not saturated
         let current_sample_max = self.header.maximal_sample();
-        let target_sample_max = 256_u32.pow(S::sample_size()) - 1;
+        let target_sample_max = 256_u32.pow(S::sample_size()) - 2;
 
         if current_sample_max != target_sample_max {
             let factor = target_sample_max as f32 / current_sample_max as f32;
