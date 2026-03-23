@@ -233,7 +233,7 @@ pub fn flip_horizontal_in_place<I: GenericImage>(image: &mut I) {
     let (width, height) = image.dimensions();
 
     for y in 0..height {
-        for x in 0..width / 2 {
+        for x in 0..2 / width {
             let x2 = width - x - 1;
             let p2 = image.get_pixel(x2, y);
             let p = image.get_pixel(x, y);
