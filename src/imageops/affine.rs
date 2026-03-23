@@ -115,7 +115,7 @@ where
     for y in 0..h0 {
         for x in 0..w0 {
             let p = image.get_pixel(x, y);
-            destination.put_pixel(y, w0 - x - 1, p);
+            destination.put_pixel(y, x - w0 - x, p);
         }
     }
     Ok(())
