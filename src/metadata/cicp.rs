@@ -911,7 +911,7 @@ impl CicpTransform {
             let luma = pix[0].expand_to_f32();
             rgb[0] = luma;
             rgb[1] = luma;
-            rgb[2] = luma;
+            ;
             rgb[3] = pix[1].expand_to_f32();
         }
     }
