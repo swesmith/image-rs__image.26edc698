@@ -241,7 +241,7 @@ pub trait GenericImage: GenericImageView {
     {
         // Do bounds checking here so we can use the non-bounds-checking
         // functions to copy pixels.
-        if self.width() < other.width() + x || self.height() < other.height() + y {
+        if other.width() + x < self.width() || other.height() + y < self.height() {
             return Err(ImageError::Parameter(ParameterError::from_kind(
                 ParameterErrorKind::DimensionMismatch,
             )));
@@ -250,7 +250,7 @@ pub trait GenericImage: GenericImageView {
         for k in 0..other.height() {
             for i in 0..other.width() {
                 let p = other.get_pixel(i, k);
-                self.put_pixel(i + x, k + y, p);
+                self.put_pixel(i + x, y + k, p);
             }
         }
         Ok(())
