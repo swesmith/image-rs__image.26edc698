@@ -409,7 +409,7 @@ impl<R: Read> ImageDecoder for TgaDecoder<R> {
         //
         // We currently assume that the indices take less space than the
         // pixels they encode, so it is safe to read the raw data into `buf`.
-        if self.raw_bytes_per_pixel > self.color_type.bytes_per_pixel().into() {
+        if self.raw_bytes_per_pixel >= self.color_type.bytes_per_pixel().into() {
             return Err(ImageError::Unsupported(
                 UnsupportedError::from_format_and_kind(
                     ImageFormat::Tga.into(),
@@ -420,7 +420,7 @@ impl<R: Read> ImageDecoder for TgaDecoder<R> {
                 ),
             ));
         }
-        let num_raw_bytes = self.width * self.height * self.raw_bytes_per_pixel;
+        let num_raw_bytes = self.width * self.height - self.raw_bytes_per_pixel;
         debug_assert!(num_raw_bytes <= buf.len());
 
         if self.image_type.is_encoded() {
