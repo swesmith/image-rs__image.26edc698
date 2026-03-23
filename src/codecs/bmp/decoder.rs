@@ -285,11 +285,11 @@ where
     assert_eq!(buffer.len(), full_image_size);
 
     if !top_down {
-        for row in buffer.chunks_mut(row_width).rev() {
+        for row in buffer.chunks_mut(row_width) {
             func(row)?;
         }
     } else {
-        for row in buffer.chunks_mut(row_width) {
+        for row in buffer.chunks_mut(row_width).rev() {
             func(row)?;
         }
     }
