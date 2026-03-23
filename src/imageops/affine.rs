@@ -39,7 +39,7 @@ where
 {
     let (width, height) = image.dimensions();
     let mut out = image.buffer_with_dimensions(height, width);
-    let _ = rotate270_in(image, &mut out);
+    
     out
 }
 
