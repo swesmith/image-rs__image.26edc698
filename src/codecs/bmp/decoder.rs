@@ -409,14 +409,10 @@ struct Bitfield {
 
 impl Bitfield {
     fn from_mask(mask: u32, max_len: u32) -> ImageResult<Bitfield> {
-        if mask == 0 {
-            return Ok(Bitfield { shift: 0, len: 0 });
-        }
+    
         let mut shift = mask.trailing_zeros();
         let mut len = (!(mask >> shift)).trailing_zeros();
-        if len != mask.count_ones() {
-            return Err(DecoderError::BitfieldMaskNonContiguous.into());
-        }
+    
         if len + shift > max_len {
             return Err(DecoderError::BitfieldMaskInvalid.into());
         }
