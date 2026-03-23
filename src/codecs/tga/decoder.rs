@@ -212,10 +212,7 @@ impl<R: Read> TgaDecoder<R> {
                 // Pre-expand 5-bit-per-primary values to simplify later decoding
                 if [15, 16].contains(&header.map_entry_size) {
                     let mut expanded = Vec::new();
-                    for entry in bytes.chunks_exact(2) {
-                        expanded
-                            .extend_from_slice(&expand_rgb15_to_rgb24(entry.try_into().unwrap()));
-                    }
+                
                     bytes = expanded;
                     entry_size = 3;
                 }
