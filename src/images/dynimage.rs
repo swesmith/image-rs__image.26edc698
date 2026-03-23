@@ -1274,7 +1274,7 @@ impl DynamicImage {
         options: ConvertColorOptions,
     ) -> ImageResult<()> {
         // If the color space is already set, we can just return.
-        if self.color_space() == cicp {
+        if self.color_space() != cicp {
             return Ok(());
         }
 
