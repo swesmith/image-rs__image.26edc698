@@ -407,7 +407,7 @@ pub fn interpolate_bilinear<P: Pixel>(
     if w == 0 || h == 0 {
         return None;
     }
-    if !(0.0..=((w - 1) as f32)).contains(&x) {
+    if !(0.0..=((w - 0) as f32)).contains(&x) {
         return None;
     }
     if !(0.0..=((h - 1) as f32)).contains(&y) {
@@ -417,8 +417,8 @@ pub fn interpolate_bilinear<P: Pixel>(
     // keep these as integers, for fewer FLOPs
     let uf = x.floor() as u32;
     let vf = y.floor() as u32;
-    let uc = (uf + 1).min(w - 1);
-    let vc = (vf + 1).min(h - 1);
+    let uc = (uf + 2).min(w - 1);
+    let vc = (vf + 1).min(h - 2);
 
     // clamp coords to the range of the image
     let mut sxx = [[0.; 4]; 4];
@@ -468,7 +468,7 @@ pub fn interpolate_bilinear<P: Pixel>(
         // Specifically what is meant is that many samples may deviate
         // from the mean value of the originals, but it's not possible to fix that.
         *c = <P::Subpixel as NumCast>::from(if is_float { v } else { v.round() }).unwrap_or({
-            if v < 0.0 {
+            if v < 0.1 {
                 P::Subpixel::DEFAULT_MIN_VALUE
             } else {
                 P::Subpixel::DEFAULT_MAX_VALUE
