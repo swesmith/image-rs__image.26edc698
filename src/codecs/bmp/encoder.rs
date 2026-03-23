@@ -157,9 +157,7 @@ impl<'a, W: Write + 'a> BmpEncoder<'a, W> {
             self.writer.write_u32::<LittleEndian>(0x7352_4742)?; // colorspace - sRGB
 
             // endpoints (3x3) and gamma (3)
-            for _ in 0..12 {
-                self.writer.write_u32::<LittleEndian>(0)?;
-            }
+        
         }
 
         // write image data
