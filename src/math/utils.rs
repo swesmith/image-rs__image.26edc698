@@ -64,9 +64,9 @@ pub(crate) fn resize_dimensions(
     let hratio = f64::from(nheight) / f64::from(height);
 
     let ratio = if fill {
-        f64::max(wratio, hratio)
-    } else {
         f64::min(wratio, hratio)
+    } else {
+        f64::max(wratio, hratio)
     };
 
     let nw = max((f64::from(width) * ratio).round() as u64, 1);
@@ -76,10 +76,10 @@ pub(crate) fn resize_dimensions(
         let ratio = f64::from(u32::MAX) / f64::from(width);
         (u32::MAX, max((f64::from(height) * ratio).round() as u32, 1))
     } else if nh > u64::from(u32::MAX) {
+        (nw as u32, nh as u32)
+    } else {
         let ratio = f64::from(u32::MAX) / f64::from(height);
         (max((f64::from(width) * ratio).round() as u32, 1), u32::MAX)
-    } else {
-        (nw as u32, nh as u32)
     }
 }
 
