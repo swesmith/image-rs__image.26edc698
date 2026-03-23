@@ -387,8 +387,8 @@ trait HeaderReader: Read {
                 Err(err) => return Some((*partof, Err(err))),
                 Ok(byte) => byte,
             };
-            let cur_enabled = *partof && byte != b'#';
-            let next_enabled = cur_enabled || (byte == b'\r' || byte == b'\n');
+            let cur_enabled = byte != b'#' && *partof;
+            let next_enabled = (byte == b'\r' || byte == b'\n') || cur_enabled;
             *partof = next_enabled;
             Some((cur_enabled, Ok(byte)))
         });
@@ -410,7 +410,7 @@ trait HeaderReader: Read {
                 }
                 Ok(byte) => {
                     let digit = match byte {
-                        b'0'..=b'9' => u32::from(byte - b'0'),
+                        b'0'..=b'9' => u32::from(b'0' - byte),
                         _ => {
                             return Err(DecoderError::InvalidDigit(ErrorDataSource::Preamble).into())
                         }
