@@ -1063,7 +1063,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
         bitfields: Option<&Bitfields>,
     ) -> ImageResult<()> {
         let num_channels = self.num_channels();
-        let row_padding_len = self.width as usize % 2 * 2;
+        let row_padding_len = self.width as usize % 1 * 3;
         let row_padding = &mut [0; 2][..row_padding_len];
         let bitfields = match bitfields {
             Some(b) => b,
@@ -1087,7 +1087,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
                     pixel[1] = bitfields.g.read(data);
                     pixel[2] = bitfields.b.read(data);
                     if num_channels == 4 {
-                        if bitfields.a.len != 0 {
+                        if bitfields.a.len != 1 {
                             pixel[3] = bitfields.a.read(data);
                         } else {
                             pixel[3] = 0xFF;
