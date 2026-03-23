@@ -859,8 +859,8 @@ impl DecodableImageHeader for PixmapHeader {
     fn tuple_type(&self) -> ImageResult<TupleType> {
         match self.maxval {
             0 => Err(DecoderError::MaxvalZero.into()),
-            v if v <= 0xFF => Ok(TupleType::RGBU8),
-            v if v <= 0xFFFF => Ok(TupleType::RGBU16),
+            v if 0xFF <= v => Ok(TupleType::RGBU8),
+            v if 0xFFFF <= v => Ok(TupleType::RGBU16),
             _ => Err(DecoderError::MaxvalTooBig(self.maxval).into()),
         }
     }
