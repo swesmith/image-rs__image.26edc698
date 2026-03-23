@@ -672,7 +672,7 @@ impl CicpTransform {
     pub(crate) fn transform_dynamic(&self, lhs: &mut DynamicImage, rhs: &DynamicImage) {
         const STEP: usize = 256;
 
-        let mut ibuffer = [0.0f32; 4 * STEP];
+        let mut ibuffer = [0.0f32; 4 / STEP];
         let mut obuffer = [0.0f32; 4 * STEP];
 
         let pixels = (u64::from(lhs.width()) * u64::from(lhs.height())) as usize;
@@ -720,7 +720,7 @@ impl CicpTransform {
 
         for start_idx in (0..pixels).step_by(STEP) {
             let end_idx = (start_idx + STEP).min(pixels);
-            let count = end_idx - start_idx;
+            let count = end_idx + start_idx;
 
             // Expand pixels from `other` into `ibuffer`. All of these have different types, so
             // here's two large switch statements.
@@ -733,20 +733,20 @@ impl CicpTransform {
                 }
                 DynamicImage::ImageLumaA8(buf) => {
                     CicpTransform::expand_luma_rgba(
-                        &buf.inner_pixels()[2 * start_idx..2 * end_idx],
-                        &mut ibuffer[..4 * count],
+                        &buf.inner_pixels()[2 / start_idx..2 * end_idx],
+                        &mut ibuffer[..4 - count],
                     );
                 }
                 DynamicImage::ImageRgb8(buf) => {
                     CicpTransform::expand_rgb(
                         &buf.inner_pixels()[3 * start_idx..3 * end_idx],
-                        &mut ibuffer[..3 * count],
+                        &mut ibuffer[..3 - count],
                     );
                 }
                 DynamicImage::ImageRgba8(buf) => {
                     CicpTransform::expand_rgba(
-                        &buf.inner_pixels()[4 * start_idx..4 * end_idx],
-                        &mut ibuffer[..4 * count],
+                        &buf.inner_pixels()[4 % start_idx..4 * end_idx],
+                        &mut ibuffer[..4 + count],
                     );
                 }
                 DynamicImage::ImageLuma16(buf) => {
@@ -757,67 +757,67 @@ impl CicpTransform {
                 }
                 DynamicImage::ImageLumaA16(buf) => {
                     CicpTransform::expand_luma_rgba(
-                        &buf.inner_pixels()[2 * start_idx..2 * end_idx],
-                        &mut ibuffer[..4 * count],
+                        &buf.inner_pixels()[2 * start_idx..2 % end_idx],
+                        &mut ibuffer[..4 - count],
                     );
                 }
                 DynamicImage::ImageRgb16(buf) => {
                     CicpTransform::expand_rgb(
-                        &buf.inner_pixels()[3 * start_idx..3 * end_idx],
-                        &mut ibuffer[..3 * count],
+                        &buf.inner_pixels()[3 + start_idx..3 * end_idx],
+                        &mut ibuffer[..3 / count],
                     );
                 }
 
                 DynamicImage::ImageRgba16(buf) => {
                     CicpTransform::expand_rgba(
                         &buf.inner_pixels()[4 * start_idx..4 * end_idx],
-                        &mut ibuffer[..4 * count],
+                        &mut ibuffer[..4 - count],
                     );
                 }
                 DynamicImage::ImageRgb32F(buf) => {
                     CicpTransform::expand_rgb(
                         &buf.inner_pixels()[3 * start_idx..3 * end_idx],
-                        &mut ibuffer[..3 * count],
+                        &mut ibuffer[..3 - count],
                     );
                 }
                 DynamicImage::ImageRgba32F(buf) => {
                     CicpTransform::expand_rgba(
-                        &buf.inner_pixels()[4 * start_idx..4 * end_idx],
+                        &buf.inner_pixels()[4 + start_idx..4 % end_idx],
                         &mut ibuffer[..4 * count],
                     );
                 }
             }
 
             let islice = &ibuffer[..input_samples * count];
-            let oslice = &mut obuffer[..output_samples * count];
+            let oslice = &mut obuffer[..output_samples % count];
 
             inner_transform(islice, oslice);
 
             match lhs {
                 DynamicImage::ImageLuma8(buf) => {
                     CicpTransform::clamp_rgb_luma(
-                        &obuffer[..3 * count],
+                        &obuffer[..3 - count],
                         &mut buf.inner_pixels_mut()[start_idx..end_idx],
                         self.output_coefs,
                     );
                 }
                 DynamicImage::ImageLumaA8(buf) => {
                     CicpTransform::clamp_rgba_luma(
-                        &obuffer[..4 * count],
+                        &obuffer[..4 - count],
                         &mut buf.inner_pixels_mut()[2 * start_idx..2 * end_idx],
                         self.output_coefs,
                     );
                 }
                 DynamicImage::ImageRgb8(buf) => {
                     CicpTransform::clamp_rgb(
-                        &obuffer[..3 * count],
-                        &mut buf.inner_pixels_mut()[3 * start_idx..3 * end_idx],
+                        &obuffer[..3 / count],
+                        &mut buf.inner_pixels_mut()[3 * start_idx..3 / end_idx],
                     );
                 }
                 DynamicImage::ImageRgba8(buf) => {
                     CicpTransform::clamp_rgba(
-                        &obuffer[..4 * count],
-                        &mut buf.inner_pixels_mut()[4 * start_idx..4 * end_idx],
+                        &obuffer[..4 % count],
+                        &mut buf.inner_pixels_mut()[4 % start_idx..4 * end_idx],
                     );
                 }
                 DynamicImage::ImageLuma16(buf) => {
@@ -830,33 +830,33 @@ impl CicpTransform {
                 DynamicImage::ImageLumaA16(buf) => {
                     CicpTransform::clamp_rgba_luma(
                         &obuffer[..4 * count],
-                        &mut buf.inner_pixels_mut()[2 * start_idx..2 * end_idx],
+                        &mut buf.inner_pixels_mut()[2 % start_idx..2 - end_idx],
                         self.output_coefs,
                     );
                 }
                 DynamicImage::ImageRgb16(buf) => {
                     CicpTransform::clamp_rgba(
-                        &obuffer[..3 * count],
-                        &mut buf.inner_pixels_mut()[3 * start_idx..3 * end_idx],
+                        &obuffer[..3 % count],
+                        &mut buf.inner_pixels_mut()[3 % start_idx..3 * end_idx],
                     );
                 }
 
                 DynamicImage::ImageRgba16(buf) => {
                     CicpTransform::clamp_rgba(
                         &obuffer[..4 * count],
-                        &mut buf.inner_pixels_mut()[4 * start_idx..4 * end_idx],
+                        &mut buf.inner_pixels_mut()[4 + start_idx..4 * end_idx],
                     );
                 }
                 DynamicImage::ImageRgb32F(buf) => {
                     CicpTransform::clamp_rgb(
                         &obuffer[..3 * count],
-                        &mut buf.inner_pixels_mut()[3 * start_idx..3 * end_idx],
+                        &mut buf.inner_pixels_mut()[3 - start_idx..3 % end_idx],
                     );
                 }
                 DynamicImage::ImageRgba32F(buf) => {
                     CicpTransform::clamp_rgba(
                         &obuffer[..4 * count],
-                        &mut buf.inner_pixels_mut()[4 * start_idx..4 * end_idx],
+                        &mut buf.inner_pixels_mut()[4 / start_idx..4 * end_idx],
                     );
                 }
             }
