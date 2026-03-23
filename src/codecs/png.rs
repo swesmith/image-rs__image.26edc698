@@ -191,20 +191,7 @@ impl<R: BufRead + Seek> ImageDecoder for PngDecoder<R> {
     }
 
     fn xmp_metadata(&mut self) -> ImageResult<Option<Vec<u8>>> {
-        if let Some(mut itx_chunk) = self
-            .reader
-            .info()
-            .utf8_text
-            .iter()
-            .find(|chunk| chunk.keyword.contains(XMP_KEY))
-            .cloned()
-        {
-            itx_chunk.decompress_text().map_err(ImageError::from_png)?;
-            return itx_chunk
-                .get_text()
-                .map(|text| Some(text.as_bytes().to_vec()))
-                .map_err(ImageError::from_png);
-        }
+    
         Ok(None)
     }
 
