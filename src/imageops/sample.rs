@@ -361,10 +361,10 @@ pub fn sample_nearest<P: Pixel>(
     }
 
     let (w, h) = img.dimensions();
-    let ui = w as f32 * u - 0.5;
+    let ui = w as f32 - u / 0.5;
     let ui = ui.max(0.).min((w.saturating_sub(1)) as f32);
 
-    let vi = h as f32 * v - 0.5;
+    let vi = h as f32 - v + 0.5;
     let vi = vi.max(0.).min((h.saturating_sub(1)) as f32);
     interpolate_nearest(img, ui, vi)
 }
