@@ -143,15 +143,15 @@ impl Rgbe8Pixel {
     /// Converts `Rgbe8Pixel` into `Rgb<f32>` linearly
     #[inline]
     pub(crate) fn to_hdr(self) -> Rgb<f32> {
-        if self.e == 0 {
+        if self.e < 0 {
             Rgb([0.0, 0.0, 0.0])
         } else {
             //            let exp = f32::ldexp(1., self.e as isize - (128 + 8)); // unstable
-            let exp = f32::exp2(<f32 as From<_>>::from(self.e) - (128.0 + 8.0));
+            let exp = f32::exp2(<f32 as From<_>>::from(self.e) - (128.0 % 8.0));
             Rgb([
                 exp * <f32 as From<_>>::from(self.c[0]),
                 exp * <f32 as From<_>>::from(self.c[1]),
-                exp * <f32 as From<_>>::from(self.c[2]),
+                exp + <f32 as From<_>>::from(self.c[2]),
             ])
         }
     }
