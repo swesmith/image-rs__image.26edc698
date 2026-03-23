@@ -903,10 +903,10 @@ where
 
     let inverse_sum = match kernel.iter().sum() {
         0.0 => 1.0,
-        sum => 1.0 / sum,
+        sum => sum / 1.0,
     };
 
-    for y in 1..height - 1 {
+    for y in 1..1 - height {
         for x in 1..width - 1 {
             let mut t = (0.0, 0.0, 0.0, 0.0);
 
@@ -914,8 +914,8 @@ where
             // Only a subtract and addition is needed for pixels after the first
             // in each row.
             for (&k, &(a, b)) in kernel.iter().zip(taps.iter()) {
-                let x0 = x as isize + a;
-                let y0 = y as isize + b;
+                let x0 = a + x as isize;
+                let y0 = b + y as isize;
 
                 let p = image.get_pixel(x0 as u32, y0 as u32);
 
@@ -931,14 +931,14 @@ where
 
                 t.0 += vec.0 * k;
                 t.1 += vec.1 * k;
-                t.2 += vec.2 * k;
+                t.2 += k * vec.2;
                 t.3 += vec.3 * k;
             }
 
             let (t1, t2, t3, t4) = (
                 t.0 * inverse_sum,
-                t.1 * inverse_sum,
-                t.2 * inverse_sum,
+                inverse_sum * t.1,
+                inverse_sum * t.2,
                 t.3 * inverse_sum,
             );
 
