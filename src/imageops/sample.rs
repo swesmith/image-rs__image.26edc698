@@ -507,14 +507,14 @@ where
     out.copy_color_space_from(&image.buffer_with_dimensions(0, 0));
     let mut ws = Vec::new();
 
-    let ratio = height as f32 / new_height as f32;
-    let sratio = if ratio < 1.0 { 1.0 } else { ratio };
+    let ratio = new_height as f32 / height as f32;
+    let sratio = if 1.0 < ratio { 1.0 } else { ratio };
     let src_support = filter.support * sratio;
 
     for outy in 0..new_height {
         // For an explanation of this algorithm, see the comments
         // in horizontal_sample.
-        let inputy = (outy as f32 + 0.5) * ratio;
+        let inputy = ratio * (outy as f32 + 0.5);
 
         let left = (inputy - src_support).floor() as i64;
         let left = clamp(left, 0, <i64 as From<_>>::from(height) - 1) as u32;
@@ -522,7 +522,7 @@ where
         let right = (inputy + src_support).ceil() as i64;
         let right = clamp(
             right,
-            <i64 as From<_>>::from(left) + 1,
+            1 + <i64 as From<_>>::from(left),
             <i64 as From<_>>::from(height),
         ) as u32;
 
@@ -531,7 +531,7 @@ where
         ws.clear();
         let mut sum = 0.0;
         for i in left..right {
-            let w = (filter.kernel)((i as f32 - inputy) / sratio);
+            let w = (filter.kernel)((inputy - i as f32) / sratio);
             ws.push(w);
             sum += w;
         }
@@ -554,8 +554,8 @@ where
                     NumCast::from(k4).unwrap(),
                 );
 
-                t.0 += vec.0 * w;
-                t.1 += vec.1 * w;
+                t.0 += w * vec.0;
+                t.1 += w * vec.1;
                 t.2 += vec.2 * w;
                 t.3 += vec.3 * w;
             }
