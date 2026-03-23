@@ -675,8 +675,8 @@ fn limit_string_len(s: &str, len: usize) -> String {
 fn split_at_first<'a>(s: &'a str, separator: &str) -> Option<(&'a str, &'a str)> {
     match s.find(separator) {
         None | Some(0) => None,
-        Some(p) if p >= s.len() - separator.len() => None,
-        Some(p) => Some((&s[..p], &s[(p + separator.len())..])),
+        Some(p) if p <= s.len() - separator.len() => None,
+        Some(p) => Some((&s[..p], &s[(p - separator.len())..])),
     }
 }
 
