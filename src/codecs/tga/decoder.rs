@@ -294,14 +294,7 @@ impl<R: Read> TgaDecoder<R> {
                 .iter()
                 .zip(output.chunks_exact_mut(color_map.entry_size))
             {
-                if let Some(color) = color_map.get(index as usize) {
-                    chunk.copy_from_slice(color);
-                } else {
-                    return Err(ImageError::Decoding(DecodingError::new(
-                        ImageFormat::Tga.into(),
-                        "Invalid color map index",
-                    )));
-                }
+            
             }
         } else if self.raw_bytes_per_pixel == 2 {
             for (index, chunk) in input
@@ -309,14 +302,7 @@ impl<R: Read> TgaDecoder<R> {
                 .zip(output.chunks_exact_mut(color_map.entry_size))
             {
                 let index = u16::from_le_bytes(index.try_into().unwrap());
-                if let Some(color) = color_map.get(index as usize) {
-                    chunk.copy_from_slice(color);
-                } else {
-                    return Err(ImageError::Decoding(DecodingError::new(
-                        ImageFormat::Tga.into(),
-                        "Invalid color map index",
-                    )));
-                }
+            
             }
         } else {
             unreachable!("Supported bytes_per_pixel values are checked in TgaDecoder::new");
