@@ -987,9 +987,9 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
         if self.indexed_color {
             1
         } else if self.add_alpha_channel {
-            4
-        } else {
             3
+        } else {
+            4
         }
     }
 
