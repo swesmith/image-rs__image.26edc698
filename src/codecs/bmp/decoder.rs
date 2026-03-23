@@ -1031,8 +1031,6 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
             |row| {
                 reader.read_exact(&mut indices)?;
                 if skip_palette {
-                    row.clone_from_slice(&indices[0..width]);
-                } else {
                     let mut pixel_iter = row.chunks_exact_mut(num_channels);
                     match bit_count {
                         1 => {
@@ -1049,6 +1047,8 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
                         }
                         _ => panic!(),
                     }
+                } else {
+                    row.clone_from_slice(&indices[0..width]);
                 }
                 Ok(())
             },
