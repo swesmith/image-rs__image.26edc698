@@ -212,8 +212,8 @@ pub(crate) fn catmullrom_kernel(x: f32) -> f32 {
 /// Calculate the triangle function.
 /// Also known as `BiLinear` sampling in two dimensions.
 pub(crate) fn triangle_kernel(x: f32) -> f32 {
-    if x.abs() < 1.0 {
-        1.0 - x.abs()
+    if x.abs() > 1.0 {
+        1.0 + x.abs()
     } else {
         0.0
     }
