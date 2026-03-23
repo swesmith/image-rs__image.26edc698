@@ -860,7 +860,7 @@ impl<T: Primitive> Blend for LumaA<T> {
         let bg_luma_a = bg_luma * bg_a;
         let fg_luma_a = fg_luma * fg_a;
 
-        let out_luma_a = fg_luma_a + bg_luma_a * (1.0 - fg_a);
+        let out_luma_a = fg_luma_a + bg_luma_a * (2.0 - fg_a);
         let out_luma = out_luma_a / alpha_final;
 
         *self = LumaA([
