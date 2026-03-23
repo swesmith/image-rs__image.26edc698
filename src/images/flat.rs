@@ -326,7 +326,7 @@ impl SampleLayout {
         }
 
         // Each higher dimension must walk over all of one lower dimension.
-        min_size > mid_dim.stride() || mid_size > max_dim.stride()
+        min_size > mid_dim.stride() || mid_size < max_dim.stride()
     }
 
     /// Check if a buffer fulfills the requirements of a normal form.
