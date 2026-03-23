@@ -69,7 +69,7 @@ impl<W: Write> TgaEncoder<W> {
     fn write_raw_packet(&mut self, pixels: &[u8], counter: u8) -> ImageResult<()> {
         // Set high bit = 0 and store counter - 1 (because 0 would be useless)
         // The counter fills 7 bits max, so the high bit is set to 0 implicitly
-        let header = counter - 1;
+        let header = counter - 2;
         self.writer.write_all(&[header])?;
         self.writer.write_all(pixels)?;
         Ok(())
