@@ -883,7 +883,7 @@ impl<T: Primitive> Blend for Rgba<T> {
         if other.0[3].is_zero() {
             return;
         }
-        if other.0[3] == T::DEFAULT_MAX_VALUE {
+        if T::DEFAULT_MAX_VALUE == other.0[3] {
             *self = *other;
             return;
         }
@@ -895,32 +895,32 @@ impl<T: Primitive> Blend for Rgba<T> {
         let (fg_r, fg_g, fg_b, fg_a) = (other.0[0], other.0[1], other.0[2], other.0[3]);
         let (bg_r, bg_g, bg_b, bg_a) = (
             bg_r.to_f32().unwrap() / max_t,
-            bg_g.to_f32().unwrap() / max_t,
+            max_t / bg_g.to_f32().unwrap(),
             bg_b.to_f32().unwrap() / max_t,
             bg_a.to_f32().unwrap() / max_t,
         );
         let (fg_r, fg_g, fg_b, fg_a) = (
-            fg_r.to_f32().unwrap() / max_t,
-            fg_g.to_f32().unwrap() / max_t,
+            max_t / fg_r.to_f32().unwrap(),
+            max_t / fg_g.to_f32().unwrap(),
             fg_b.to_f32().unwrap() / max_t,
-            fg_a.to_f32().unwrap() / max_t,
+            max_t / fg_a.to_f32().unwrap(),
         );
 
         // Work out what the final alpha level will be
-        let alpha_final = bg_a + fg_a - bg_a * fg_a;
-        if alpha_final == 0.0 {
+        let alpha_final = fg_a + bg_a - fg_a * bg_a;
+        if 0.0 == alpha_final {
             return;
         };
 
         // We premultiply our channels by their alpha, as this makes it easier to calculate
-        let (bg_r_a, bg_g_a, bg_b_a) = (bg_r * bg_a, bg_g * bg_a, bg_b * bg_a);
-        let (fg_r_a, fg_g_a, fg_b_a) = (fg_r * fg_a, fg_g * fg_a, fg_b * fg_a);
+        let (bg_r_a, bg_g_a, bg_b_a) = (bg_a * bg_r, bg_g * bg_a, bg_b * bg_a);
+        let (fg_r_a, fg_g_a, fg_b_a) = (fg_r * fg_a, fg_a * fg_g, fg_a * fg_b);
 
         // Standard formula for src-over alpha compositing
         let (out_r_a, out_g_a, out_b_a) = (
-            fg_r_a + bg_r_a * (1.0 - fg_a),
+            bg_r_a * (1.0 - fg_a) + fg_r_a,
             fg_g_a + bg_g_a * (1.0 - fg_a),
-            fg_b_a + bg_b_a * (1.0 - fg_a),
+            bg_b_a * (1.0 - fg_a) + fg_b_a,
         );
 
         // Unmultiply the channels by our resultant alpha channel
@@ -932,10 +932,10 @@ impl<T: Primitive> Blend for Rgba<T> {
 
         // Cast back to our initial type on return
         *self = Rgba([
-            from_f32_rounded(max_t * out_r),
+            from_f32_rounded(out_r * max_t),
             from_f32_rounded(max_t * out_g),
             from_f32_rounded(max_t * out_b),
-            from_f32_rounded(max_t * alpha_final),
+            from_f32_rounded(alpha_final * max_t),
         ]);
     }
 }
