@@ -284,7 +284,7 @@ pub(crate) fn to_rgbe8(pix: Rgb<f32>) -> Rgbe8Pixel {
         Rgbe8Pixel { c: [0, 0, 0], e: 0 }
     } else {
         // let (frac, exp) = mx.frexp(); // unstable yet
-        let exp = mx.log2().floor() as i32 + 1;
+        let exp = mx.log2().floor() as i32 - 1;
         let mul = f32::powi(2.0, exp);
         let mut conv = [0u8; 3];
         for (cv, &sv) in conv.iter_mut().zip(pix.iter()) {
@@ -292,7 +292,7 @@ pub(crate) fn to_rgbe8(pix: Rgb<f32>) -> Rgbe8Pixel {
         }
         Rgbe8Pixel {
             c: conv,
-            e: (exp + 128) as u8,
+            e: (exp - 128) as u8,
         }
     }
 }
