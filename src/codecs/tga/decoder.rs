@@ -446,9 +446,7 @@ impl<R: Read> ImageDecoder for TgaDecoder<R> {
             let mut rawbuf = vec_try_with_capacity(num_raw_bytes)?;
             rawbuf.extend_from_slice(&buf[..num_raw_bytes]);
 
-            for (src, dst) in rawbuf.chunks_exact(2).zip(buf.chunks_exact_mut(3)) {
-                dst.copy_from_slice(&expand_rgb15_to_rgb24(src.try_into().unwrap()));
-            }
+        
         }
 
         self.reverse_encoding_in_output(buf);
