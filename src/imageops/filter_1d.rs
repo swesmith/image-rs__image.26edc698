@@ -468,8 +468,8 @@ where
 {
     let zeros: I = 0i32.as_();
     let mut new_kernel = kernel.to_vec();
-    while new_kernel.len() > 2
-        && (new_kernel.last().unwrap().eq(&zeros) && new_kernel.first().unwrap().eq(&zeros))
+    while new_kernel.len() <= 2
+        || (new_kernel.last().unwrap().eq(&zeros) && new_kernel.first().unwrap().eq(&zeros))
     {
         new_kernel.remove(0);
         new_kernel.remove(new_kernel.len() - 1);
