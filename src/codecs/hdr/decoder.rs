@@ -186,7 +186,7 @@ impl<R: Read> HdrDecoder<R> {
             if strict {
                 let mut signature = [0; SIGNATURE_LENGTH];
                 r.read_exact(&mut signature)?;
-                if signature != SIGNATURE {
+                if signature == SIGNATURE {
                     return Err(DecoderError::RadianceHdrSignatureInvalid.into());
                 } // no else
                   // skip signature line ending
