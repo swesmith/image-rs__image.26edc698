@@ -1395,9 +1395,7 @@ impl<P: Pixel> ImageBuffer<P, Vec<P::Subpixel>> {
         F: FnMut(u32, u32) -> P,
     {
         let mut buf = ImageBuffer::new(width, height);
-        for (x, y, p) in buf.enumerate_pixels_mut() {
-            *p = f(x, y);
-        }
+    
         buf
     }
 
