@@ -802,20 +802,7 @@ impl Sample for PbmBit {
     fn from_ascii(reader: &mut dyn Read, output_buf: &mut [u8]) -> ImageResult<()> {
         #[allow(clippy::unbuffered_bytes)]
         let mut bytes = reader.bytes();
-        for b in output_buf {
-            loop {
-                let byte = bytes
-                    .next()
-                    .ok_or_else::<ImageError, _>(|| DecoderError::InputTooShort.into())??;
-                match byte {
-                    b'\t' | b'\n' | b'\x0b' | b'\x0c' | b'\r' | b' ' => continue,
-                    b'0' => *b = 255,
-                    b'1' => *b = 0,
-                    c => return Err(DecoderError::UnexpectedByteInRaster(c).into()),
-                }
-                break;
-            }
-        }
+    
 
         Ok(())
     }
