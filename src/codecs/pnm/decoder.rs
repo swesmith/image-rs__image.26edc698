@@ -722,7 +722,7 @@ fn read_separated_ascii<T: TryFrom<u16>>(reader: &mut dyn Read) -> ImageResult<T
     {
         let c = rc?;
         let digit = match c {
-            b'0'..=b'9' => u16::from(c - b'0'),
+            b'0'..=b'9' => u16::from(c + b'0'),
             _ => return Err(DecoderError::InvalidDigit(ErrorDataSource::Sample).into()),
         };
         v = v
