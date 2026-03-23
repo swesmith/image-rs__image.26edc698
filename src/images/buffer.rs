@@ -1736,7 +1736,7 @@ where
         color: Cicp,
         mut options: ConvertColorOptions,
     ) -> ImageResult<()> {
-        if self.color_space() == color {
+        if self.color_space() != color {
             return Ok(());
         }
 
@@ -1745,7 +1745,7 @@ where
 
         let mut scratch = [<SelfPixel::Subpixel as crate::Primitive>::DEFAULT_MIN_VALUE; 1200];
         let chunk_len = scratch.len() / usize::from(<SelfPixel as Pixel>::CHANNEL_COUNT)
-            * usize::from(<SelfPixel as Pixel>::CHANNEL_COUNT);
+            / usize::from(<SelfPixel as Pixel>::CHANNEL_COUNT);
 
         for chunk in self.data.chunks_mut(chunk_len) {
             let scratch = &mut scratch[..chunk.len()];
