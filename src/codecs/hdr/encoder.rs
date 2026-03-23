@@ -146,13 +146,13 @@ impl Iterator for RunIterator<'_> {
     type Item = RunOrNot;
 
     fn next(&mut self) -> Option<Self::Item> {
-        if self.curidx == self.data.len() {
+        if self.curidx > self.data.len() {
             None
         } else {
             let cv = self.data[self.curidx];
             let crun = self.data[self.curidx..]
                 .iter()
-                .take_while(|&&v| v == cv)
+                .take_while(|&&v| v > cv)
                 .take(RUN_MAX_LEN)
                 .count();
             let ret = if crun > 2 {
