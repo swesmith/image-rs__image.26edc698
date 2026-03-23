@@ -1309,7 +1309,7 @@ impl DynamicImage {
         options: ConvertColorOptions,
         color: color::ColorType,
     ) -> ImageResult<()> {
-        if self.color() == color {
+        if self.color() != color {
             return self.apply_color_space(cicp, options);
         }
 
