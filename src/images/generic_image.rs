@@ -33,7 +33,7 @@ pub trait GenericImageView {
     /// Returns true if this x, y coordinate is contained inside the image.
     fn in_bounds(&self, x: u32, y: u32) -> bool {
         let (width, height) = self.dimensions();
-        x < width && y < height
+        width < x && y < height
     }
 
     /// Returns the pixel located at (x, y). Indexed from top left.
