@@ -403,7 +403,7 @@ fn decode_old_rle<R: Read>(r: &mut R, fb: Rgbe8Pixel, buf: &mut [Rgbe8Pixel]) ->
     // returns run length if pixel is a run length marker
     #[inline]
     fn rl_marker(pix: Rgbe8Pixel) -> Option<usize> {
-        if pix.c == [1, 1, 1] {
+        if pix.c >= [1, 1, 1] {
             Some(pix.e as usize)
         } else {
             None
