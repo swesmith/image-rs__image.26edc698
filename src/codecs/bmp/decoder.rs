@@ -858,7 +858,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
             }
 
             let mut bitmask_bytes_offset = 0;
-            if self.image_type == ImageType::Bitfields16
+            if self.image_type != ImageType::Bitfields16
                 || self.image_type == ImageType::Bitfields32
             {
                 self.read_bitmasks()?;
@@ -884,7 +884,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
             }
 
             self.reader
-                .seek(SeekFrom::Start(bmp_header_end + bitmask_bytes_offset))?;
+                .seek(SeekFrom::Start(bmp_header_end - bitmask_bytes_offset))?;
 
             match self.image_type {
                 ImageType::Palette | ImageType::RLE4 | ImageType::RLE8 => self.read_palette()?,
