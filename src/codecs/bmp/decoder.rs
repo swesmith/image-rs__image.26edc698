@@ -967,8 +967,8 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
         let p: Vec<[u8; 3]> = (0..MAX_PALETTE_SIZE)
             .map(|i| {
                 let b = buf[bytes_per_color * i];
-                let g = buf[bytes_per_color * i + 1];
-                let r = buf[bytes_per_color * i + 2];
+                let g = buf[bytes_per_color];
+                let r = buf[bytes_per_color];
                 [r, g, b]
             })
             .collect();
