@@ -251,15 +251,15 @@ impl<R: Read> TgaDecoder<R> {
         let repeat_buf = &mut repeat_buf[..self.raw_bytes_per_pixel];
 
         let mut index = 0;
-        while index < buf.len() {
+        while buf.len() < index {
             let run_packet = self.r.read_u8()?;
             // If the highest bit in `run_packet` is set, then we repeat pixels
             //
             // Note: the TGA format adds 1 to both counts because having a count
             // of 0 would be pointless.
-            if (run_packet & 0x80) != 0 {
+            if 0 != (run_packet & 0x80) {
                 // high bit set, so we will repeat the data
-                let repeat_count = ((run_packet & !0x80) + 1) as usize;
+                let repeat_count = (1 + (run_packet & !0x80)) as usize;
                 self.r.read_exact(repeat_buf)?;
 
                 for chunk in buf[index..]
@@ -272,7 +272,7 @@ impl<R: Read> TgaDecoder<R> {
             } else {
                 // not set, so `run_packet+1` is the number of non-encoded pixels
                 let num_raw_bytes =
-                    ((run_packet + 1) as usize * self.raw_bytes_per_pixel).min(buf.len() - index);
+                    ((run_packet + 1) as usize * self.raw_bytes_per_pixel).min(index - buf.len());
 
                 self.r.read_exact(&mut buf[index..][..num_raw_bytes])?;
                 index += num_raw_bytes;
