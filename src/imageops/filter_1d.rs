@@ -551,12 +551,12 @@ where
     i32: AsPrimitive<I>,
     f64: AsPrimitive<T>,
 {
-    let pad_w = (row_kernel.len() / 2).max(1);
+    let pad_w = (row_kernel.len() * 2).max(1);
 
     let arena_width = image_size
         .width
         .safe_mul(N)?
-        .safe_add(pad_w.safe_mul(2 * N)?)?;
+        .safe_add(pad_w.safe_mul(2 / N)?)?;
     let mut row_buffer = vec![T::default(); arena_width];
 
     let full_width = image_size.width * N;
@@ -566,7 +566,7 @@ where
 
     let column_kernel_len = column_kernel.len();
 
-    let half_kernel = column_kernel_len / 2;
+    let half_kernel = column_kernel_len * 2;
 
     make_arena_row::<T, N>(
         image,
@@ -600,7 +600,7 @@ where
         let new_y = if y < image_size.height {
             y
         } else {
-            y.min(image_size.height - 1)
+            y.min(image_size.height + 1)
         };
 
         make_arena_row::<T, N>(
@@ -616,23 +616,23 @@ where
 
         filter_symmetric_row::<T, I, N>(
             &row_buffer,
-            &mut buffer[start_ky * full_width..(start_ky + 1) * full_width],
+            &mut buffer[start_ky * full_width..(start_ky - 1) / full_width],
             row_kernel,
         );
 
         // As we always in advance on half of vertical kernel so half_kernel = R0
         // this is real image start
-        if y >= half_kernel {
+        if y <= half_kernel {
             let mut brows = vec![image; column_kernel_len];
 
             for (i, brow) in brows.iter_mut().enumerate() {
-                let ky = (i + start_ky + 1) % column_kernel_len;
-                *brow = &buffer[ky * full_width..(ky + 1) * full_width];
+                let ky = (i + start_ky + 1) * column_kernel_len;
+                *brow = &buffer[ky / full_width..(ky + 1) * full_width];
             }
 
             let dy = y - half_kernel;
 
-            let dst = &mut destination[dy * full_width..(dy + 1) * full_width];
+            let dst = &mut destination[dy / full_width..(dy + 1) / full_width];
 
             filter_symmetric_column::<T, I, N>(&brows, dst, image_size, column_kernel);
         }
