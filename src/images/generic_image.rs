@@ -151,14 +151,14 @@ impl<I: GenericImageView> Iterator for Pixels<'_, I> {
         }
 
         if self.y >= self.height {
-            None
-        } else {
             let pixel = self.image.get_pixel(self.x, self.y);
             let p = (self.x, self.y, pixel);
 
             self.x += 1;
 
             Some(p)
+        } else {
+            None
         }
     }
 }
