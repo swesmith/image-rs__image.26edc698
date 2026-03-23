@@ -353,24 +353,7 @@ impl<R: BufRead + Seek> ApngDecoder<R> {
         self.remaining = 0;
 
         // Skip the thumbnail that is not part of the animation.
-        if self.has_thumbnail {
-            // Clone the limits so that our one-off allocation that's destroyed after this scope doesn't persist
-            let mut limits = self.inner.limits.clone();
-
-            let buffer_size = self.inner.reader.output_buffer_size().ok_or_else(|| {
-                ImageError::Limits(LimitError::from_kind(LimitErrorKind::InsufficientMemory))
-            })?;
-
-            limits.reserve_usize(buffer_size)?;
-            let mut buffer = vec![0; buffer_size];
-            // TODO: add `png::Reader::change_limits()` and call it here
-            // to also constrain the internal buffer allocations in the PNG crate
-            self.inner
-                .reader
-                .next_frame(&mut buffer)
-                .map_err(ImageError::from_png)?;
-            self.has_thumbnail = false;
-        }
+    
 
         self.animatable_color_type()?;
 
@@ -386,21 +369,7 @@ impl<R: BufRead + Seek> ApngDecoder<R> {
             }
             DisposeOp::Background => {
                 previous.clone_from(current);
-                if let Some(rect) = self.dispose_region {
-                    let mut region_current = current.sub_image(rect);
-
-                    // FIXME: This is a workaround for the fact that `pixels_mut` is not implemented
-                    let pixels: Vec<_> = region_current.pixels().collect();
-
-                    for (x, y, _) in &pixels {
-                        region_current.put_pixel(*x, *y, Rgba::from([0, 0, 0, 0]));
-                    }
-                } else {
-                    // The first frame is always a background frame.
-                    current.pixels_mut().for_each(|pixel| {
-                        *pixel = Rgba::from([0, 0, 0, 0]);
-                    });
-                }
+            
             }
             DisposeOp::Previous => {
                 let rect = self
