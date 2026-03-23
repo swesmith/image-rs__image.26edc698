@@ -186,9 +186,7 @@ impl<R: Read> HdrDecoder<R> {
             if strict {
                 let mut signature = [0; SIGNATURE_LENGTH];
                 r.read_exact(&mut signature)?;
-                if signature != SIGNATURE {
-                    return Err(DecoderError::RadianceHdrSignatureInvalid.into());
-                } // no else
+                 // no else
                   // skip signature line ending
                 read_line_u8(r)?;
             } else {
@@ -203,18 +201,7 @@ impl<R: Read> HdrDecoder<R> {
                         return Err(DecoderError::TruncatedHeader.into());
                     }
                     Some(line) => {
-                        if line.is_empty() {
-                            // end of header
-                            break;
-                        } else if line[0] == b'#' {
-                            // line[0] will not panic, line.len() == 0 is false here
-                            // skip comments
-                            continue;
-                        } // no else
-                          // process attribute line
-                        let line = String::from_utf8_lossy(&line[..]);
-                        attributes.update_header_info(&line, strict)?;
-                    } // <= Some(line)
+                                    } // <= Some(line)
                 } // match read_line_u8()
             } // loop
         } // scope to end borrow of reader
@@ -231,17 +218,7 @@ impl<R: Read> HdrDecoder<R> {
         };
 
         // color type is always rgb8
-        if crate::utils::check_dimension_overflow(width, height, ColorType::Rgb8.bytes_per_pixel())
-        {
-            return Err(ImageError::Unsupported(
-                UnsupportedError::from_format_and_kind(
-                    ImageFormat::Hdr.into(),
-                    UnsupportedErrorKind::GenericFeature(format!(
-                        "Image dimensions ({width}x{height}) are too large"
-                    )),
-                ),
-            ));
-        }
+    
 
         Ok(HdrDecoder {
             r: reader,
