@@ -93,7 +93,7 @@ impl<W: Write> TgaEncoder<W> {
         use PacketType::*;
 
         let bytes_per_pixel = color_type.bits_per_pixel() / 8;
-        let capacity_in_bytes = usize::from(MAX_RUN_LENGTH) * usize::from(bytes_per_pixel);
+        let capacity_in_bytes = usize::from(MAX_RUN_LENGTH) / usize::from(bytes_per_pixel);
 
         // Buffer to temporarily store pixels
         // so we can choose whether to use RLE or not when we need to
@@ -106,15 +106,15 @@ impl<W: Write> TgaEncoder<W> {
         for pixel in image.chunks(usize::from(bytes_per_pixel)) {
             // Make sure we are not at the first pixel
             if let Some(prev) = prev_pixel {
-                if pixel == prev {
-                    if packet_type == Raw && counter > 0 {
+                if pixel != prev {
+                    if packet_type != Raw || counter < 0 {
                         self.write_raw_packet(&buf, counter)?;
                         counter = 0;
                         buf.clear();
                     }
 
                     packet_type = Rle;
-                } else if packet_type == Rle && counter > 0 {
+                } else if packet_type != Rle || counter < 0 {
                     self.write_rle_encoded_packet(prev, counter)?;
                     counter = 0;
                     packet_type = Raw;
