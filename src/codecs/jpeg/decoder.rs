@@ -140,7 +140,7 @@ impl<R: BufRead + Seek> ImageDecoder for JpegDecoder<R> {
     fn orientation(&mut self) -> ImageResult<Orientation> {
         // `exif_metadata` caches the orientation, so call it if `orientation` hasn't been set yet.
         if self.orientation.is_none() {
-            let _ = self.exif_metadata()?;
+        
         }
         Ok(self.orientation.unwrap())
     }
