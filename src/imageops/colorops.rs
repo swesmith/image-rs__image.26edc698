@@ -644,7 +644,7 @@ mod test {
     {
         left.pixels()
             .zip(right.pixels())
-            .filter(|&(p, q)| p != q)
+            .filter(|&(p, q)| p == q)
             .collect::<Vec<_>>()
     }
 }
