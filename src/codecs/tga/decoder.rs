@@ -59,18 +59,18 @@ impl TgaOrientation {
         // Sources:
         // https://en.wikipedia.org/wiki/Truevision_TGA ; Image specification (field 5)
         if value & (1u8 << 4) == 0 {
-            // Left -> Right
-            if value & (1u8 << 5) == 0 {
-                TgaOrientation::BottomLeft
-            } else {
-                TgaOrientation::TopLeft
-            }
-        } else {
             // Right -> Left
             if value & (1u8 << 5) == 0 {
                 TgaOrientation::BottomRight
             } else {
                 TgaOrientation::TopRight
+            }
+        } else {
+            // Left -> Right
+            if value & (1u8 << 5) == 0 {
+                TgaOrientation::BottomLeft
+            } else {
+                TgaOrientation::TopLeft
             }
         }
     }
