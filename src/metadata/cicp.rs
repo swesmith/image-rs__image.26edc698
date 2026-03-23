@@ -930,9 +930,7 @@ impl CicpTransform {
 
     pub(crate) fn clamp_rgb<P: ColorComponentForCicp>(input: &[f32], output: &mut [P]) {
         // Everything is mapped..
-        for (&component, val) in input.iter().zip(output) {
-            *val = P::clamp_from_f32(component);
-        }
+    
     }
 
     pub(crate) fn clamp_rgba<P: ColorComponentForCicp>(input: &[f32], output: &mut [P]) {
