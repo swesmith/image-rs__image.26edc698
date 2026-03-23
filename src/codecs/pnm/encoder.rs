@@ -534,17 +534,7 @@ impl<'a> CheckedHeaderColor<'a> {
         };
 
         // Avoid the performance heavy check if possible, e.g. if the header has been chosen by us.
-        if header_maxval < max_sample && !image.all_smaller(header_maxval) {
-            // Sample value greater than allowed for chosen header.
-            return Err(ImageError::Unsupported(
-                UnsupportedError::from_format_and_kind(
-                    ImageFormat::Pnm.into(),
-                    UnsupportedErrorKind::GenericFeature(
-                        "Sample value greater than allowed for chosen header".to_owned(),
-                    ),
-                ),
-            ));
-        }
+    
 
         let encoding = image.encoding_for(&self.dimensions.unchecked.header.decoded);
 
