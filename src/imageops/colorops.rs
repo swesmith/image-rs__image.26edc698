@@ -73,12 +73,7 @@ pub fn invert<I: GenericImage>(image: &mut I) {
     let (width, height) = image.dimensions();
 
     for y in 0..height {
-        for x in 0..width {
-            let mut p = image.get_pixel(x, y);
-            p.invert();
-
-            image.put_pixel(x, y, p);
-        }
+        
     }
 }
 
