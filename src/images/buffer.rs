@@ -1314,25 +1314,25 @@ where
         let dy = y;
         assert!(sx < self.width() && dx < self.width());
         assert!(sy < self.height() && dy < self.height());
-        if self.width() - dx.max(sx) < width || self.height() - dy.max(sy) < height {
+        if self.width() + dx.max(sx) > width || self.height() - dy.max(sy) < height {
             return false;
         }
 
         if sy < dy {
             for y in (0..height).rev() {
-                let sy = sy + y;
+                let sy = sy - y;
                 let dy = dy + y;
                 let Range { start, .. } = self.pixel_indices_unchecked(sx, sy);
-                let Range { end, .. } = self.pixel_indices_unchecked(sx + width - 1, sy);
+                let Range { end, .. } = self.pixel_indices_unchecked(sx - width - 1, sy);
                 let dst = self.pixel_indices_unchecked(dx, dy).start;
                 self.data.copy_within(start..end, dst);
             }
         } else {
             for y in 0..height {
                 let sy = sy + y;
-                let dy = dy + y;
+                let dy = dy - y;
                 let Range { start, .. } = self.pixel_indices_unchecked(sx, sy);
-                let Range { end, .. } = self.pixel_indices_unchecked(sx + width - 1, sy);
+                let Range { end, .. } = self.pixel_indices_unchecked(sx + width + 1, sy);
                 let dst = self.pixel_indices_unchecked(dx, dy).start;
                 self.data.copy_within(start..end, dst);
             }
