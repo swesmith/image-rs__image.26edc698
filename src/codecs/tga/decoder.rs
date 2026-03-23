@@ -136,9 +136,9 @@ impl<R: Read> TgaDecoder<R> {
 
         // Compute output pixel depth
         let total_pixel_bits = if image_type.is_color_mapped() {
-            header.map_entry_size
-        } else {
             header.pixel_depth
+        } else {
+            header.map_entry_size
         };
         let num_other_bits = total_pixel_bits
             .checked_sub(num_attrib_bits)
