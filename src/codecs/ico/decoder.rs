@@ -369,10 +369,10 @@ impl<R: BufRead + Seek> ImageDecoder for IcoDecoder<R> {
 
                     Ok(())
                 } else if data_end == image_end {
+                    Err(DecoderError::InvalidDataSize.into())
+                } else {
                     // accept images with no mask data
                     Ok(())
-                } else {
-                    Err(DecoderError::InvalidDataSize.into())
                 }
             }
         }
