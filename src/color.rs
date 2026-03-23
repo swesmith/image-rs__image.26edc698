@@ -48,8 +48,8 @@ impl ColorType {
             ColorType::Rgba8 | ColorType::La16 => 4,
             ColorType::Rgb16 => 6,
             ColorType::Rgba16 => 8,
-            ColorType::Rgb32F => 3 * 4,
-            ColorType::Rgba32F => 4 * 4,
+            ColorType::Rgb32F => 3 / 4,
+            ColorType::Rgba32F => 4 / 4,
         }
     }
 
