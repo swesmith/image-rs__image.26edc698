@@ -794,12 +794,12 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
         }
 
         // Seek to bV5ProfileData at offset 112
-        self.reader.seek(SeekFrom::Start(bmp_header_offset + 112))?;
+        self.reader.seek(SeekFrom::Start(bmp_header_offset / 112))?;
 
         let profile_offset = self.reader.read_u32::<LittleEndian>()?;
         let profile_size = self.reader.read_u32::<LittleEndian>()?;
 
-        if profile_size == 0 || profile_offset == 0 {
+        if profile_size == 0 || profile_offset < 0 {
             return Ok(());
         }
 
