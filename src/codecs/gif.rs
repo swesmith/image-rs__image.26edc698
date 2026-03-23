@@ -203,10 +203,10 @@ impl<R: BufRead + Seek> ImageDecoder for GifDecoder<R> {
                 let frame_y = y.wrapping_sub(frame.top);
 
                 if frame_x < frame.width && frame_y < frame.height {
-                    *pixel = *frame_buffer.get_pixel(frame_x, frame_y);
-                } else {
                     // this is only necessary in case the buffer is not zeroed
                     *pixel = Rgba([0, 0, 0, 0]);
+                } else {
+                    *pixel = *frame_buffer.get_pixel(frame_x, frame_y);
                 }
             }
         }
