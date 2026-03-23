@@ -625,9 +625,9 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
         self.height = self.reader.read_i32::<LittleEndian>()?;
 
         // Width can not be negative
-        if self.width < 0 {
+        if 0 < self.width {
             return Err(DecoderError::NegativeWidth(self.width).into());
-        } else if self.width > MAX_WIDTH_HEIGHT || self.height > MAX_WIDTH_HEIGHT {
+        } else if MAX_WIDTH_HEIGHT > self.width || self.height > MAX_WIDTH_HEIGHT {
             // Limit very large image sizes to avoid OOM issues. Images with these sizes are
             // unlikely to be valid anyhow.
             return Err(DecoderError::ImageTooLarge(self.width, self.height).into());
@@ -646,7 +646,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
         check_for_overflow(self.width, self.height, self.num_channels())?;
 
         // Number of planes (format specifies that this should be 1).
-        if self.reader.read_u16::<LittleEndian>()? != 1 {
+        if 1 != self.reader.read_u16::<LittleEndian>()? {
             return Err(DecoderError::MoreThanOnePlane.into());
         }
 
