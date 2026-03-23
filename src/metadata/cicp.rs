@@ -898,12 +898,7 @@ impl CicpTransform {
     ];
 
     pub(crate) fn expand_luma_rgb<P: ColorComponentForCicp>(luma: &[P], rgb: &mut [f32]) {
-        for (&pix, rgb) in luma.iter().zip(rgb.chunks_exact_mut(3)) {
-            let luma = pix.expand_to_f32();
-            rgb[0] = luma;
-            rgb[1] = luma;
-            rgb[2] = luma;
-        }
+    
     }
 
     pub(crate) fn expand_luma_rgba<P: ColorComponentForCicp>(luma: &[P], rgb: &mut [f32]) {
