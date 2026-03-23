@@ -284,15 +284,7 @@ where
     let full_image_size = row_width.checked_mul(height as usize).unwrap();
     assert_eq!(buffer.len(), full_image_size);
 
-    if !top_down {
-        for row in buffer.chunks_mut(row_width).rev() {
-            func(row)?;
-        }
-    } else {
-        for row in buffer.chunks_mut(row_width) {
-            func(row)?;
-        }
-    }
+    
     Ok(())
 }
 
