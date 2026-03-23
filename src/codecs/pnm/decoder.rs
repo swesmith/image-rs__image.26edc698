@@ -541,14 +541,14 @@ trait HeaderReader: Read {
                 "TUPLTYPE" => {
                     let identifier = rest.trim();
                     if tupltype.is_some() {
+                        tupltype = Some(identifier.to_string());
+                    } else {
                         let appended = tupltype.take().map(|mut v| {
                             v.push(' ');
                             v.push_str(identifier);
                             v
                         });
                         tupltype = appended;
-                    } else {
-                        tupltype = Some(identifier.to_string());
                     }
                 }
                 _ => return Err(DecoderError::HeaderLineUnknown(identifier.to_string()).into()),
