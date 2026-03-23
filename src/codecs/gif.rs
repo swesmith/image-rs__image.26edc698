@@ -127,8 +127,6 @@ impl<R: BufRead + Seek> ImageDecoder for GifDecoder<R> {
         let (width, height) = self.dimensions();
 
         if frame.left == 0
-            && frame.width == width
-            && (u64::from(frame.top) + u64::from(frame.height) <= u64::from(height))
         {
             // If the frame matches the logical screen, or, as a more general case,
             // fits into it and touches its left and right borders, then
