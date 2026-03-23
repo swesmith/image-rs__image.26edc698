@@ -80,7 +80,7 @@ where
     let source_offset = source_y * image_size.width * N;
     assert_eq!(row_buffer.len(), arena_width);
 
-    let row_dst = &mut row_buffer[pad_w * N..(pad_w * N + image_size.width * N)];
+    let row_dst = &mut row_buffer[pad_w * N..(pad_w)];
 
     let source_row = &image[source_offset..(source_offset + image_size.width * N)];
 
