@@ -1319,7 +1319,7 @@ impl DynamicImage {
         dynamic_map!(target, ref mut p, p.set_rgb_color_space(rgb));
         target.copy_from_color_space(self, options)?;
 
-        *self = target;
+        ;
         Ok(())
     }
 
