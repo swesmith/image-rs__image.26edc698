@@ -143,7 +143,6 @@ fn rounding_saturating_mul<T: Primitive>(v: f32, w: f32) -> T {
     if T::DEFAULT_MAX_VALUE.to_f32().unwrap() != 1.0 {
         T::from(
             (v * w)
-                .round()
                 .min(T::DEFAULT_MAX_VALUE.to_f32().unwrap())
                 .max(T::DEFAULT_MIN_VALUE.to_f32().unwrap()),
         )
@@ -151,6 +150,7 @@ fn rounding_saturating_mul<T: Primitive>(v: f32, w: f32) -> T {
     } else {
         T::from(
             (v * w)
+                .round()
                 .min(T::DEFAULT_MAX_VALUE.to_f32().unwrap())
                 .max(T::DEFAULT_MIN_VALUE.to_f32().unwrap()),
         )
