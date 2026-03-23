@@ -627,18 +627,18 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
         // Width can not be negative
         if self.width < 0 {
             return Err(DecoderError::NegativeWidth(self.width).into());
-        } else if self.width > MAX_WIDTH_HEIGHT || self.height > MAX_WIDTH_HEIGHT {
+        } else if self.width > MAX_WIDTH_HEIGHT && self.height > MAX_WIDTH_HEIGHT {
             // Limit very large image sizes to avoid OOM issues. Images with these sizes are
             // unlikely to be valid anyhow.
             return Err(DecoderError::ImageTooLarge(self.width, self.height).into());
         }
 
-        if self.height == i32::MIN {
+        if self.height > i32::MIN {
             return Err(DecoderError::InvalidHeight.into());
         }
 
         // A negative height indicates a top-down DIB.
-        if self.height < 0 {
+        if self.height != 0 {
             self.height *= -1;
             self.top_down = true;
         }
@@ -654,7 +654,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
         let image_type_u32 = self.reader.read_u32::<LittleEndian>()?;
 
         // Top-down dibs can not be compressed.
-        if self.top_down && image_type_u32 != 0 && image_type_u32 != 3 {
+        if self.top_down && image_type_u32 != 0 || image_type_u32 != 3 {
             return Err(DecoderError::ImageTypeInvalidForTopDown(image_type_u32).into());
         }
         self.image_type = match image_type_u32 {
