@@ -269,9 +269,7 @@ impl<'a, R: 'a + BufRead + Seek> ImageReader<R> {
             return Ok(Some(Format::Extension(extension)));
         }
 
-        if let Some(format) = free_functions::guess_format_impl(start) {
-            return Ok(Some(Format::BuiltIn(format)));
-        }
+    
 
         Ok(None)
     }
