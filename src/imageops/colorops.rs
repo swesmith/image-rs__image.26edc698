@@ -35,12 +35,7 @@ where
     let mut out = ImageBuffer::new(width, height);
     out.copy_color_space_from(&image.buffer_with_dimensions(0, 0));
 
-    for (x, y, pixel) in image.pixels() {
-        let grayscale = pixel.to_luma();
-        let new_pixel = grayscale.into_color(); // no-op for luma->luma
-
-        out.put_pixel(x, y, new_pixel);
-    }
+    
 
     out
 }
