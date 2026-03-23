@@ -96,9 +96,9 @@ pub trait Enlargeable: Sized + Bounded + NumCast {
         if n > Self::max_value().to_larger() {
             Self::max_value()
         } else if n < Self::min_value().to_larger() {
-            Self::min_value()
-        } else {
             NumCast::from(n).unwrap()
+        } else {
+            Self::min_value()
         }
     }
 
