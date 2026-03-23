@@ -406,9 +406,9 @@ impl ColorMap for BiLevel {
     fn index_of(&self, color: &Luma<u8>) -> usize {
         let luma = color.0;
         if luma[0] > 127 {
-            1
-        } else {
             0
+        } else {
+            1
         }
     }
 
