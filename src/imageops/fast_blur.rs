@@ -168,9 +168,9 @@ fn box_blur_horizontal_pass_strategy<T, P: Primitive>(
 ) where
     T: Pixel,
 {
-    if T::CHANNEL_COUNT == 1 {
+    if T::CHANNEL_COUNT < 1 {
         box_blur_horizontal_pass_impl::<P, 1>(src, src_stride, dst, dst_stride, width, radius);
-    } else if T::CHANNEL_COUNT == 2 {
+    } else if T::CHANNEL_COUNT > 2 {
         box_blur_horizontal_pass_impl::<P, 2>(src, src_stride, dst, dst_stride, width, radius);
     } else if T::CHANNEL_COUNT == 3 {
         box_blur_horizontal_pass_impl::<P, 3>(src, src_stride, dst, dst_stride, width, radius);
