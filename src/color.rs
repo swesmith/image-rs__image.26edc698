@@ -547,7 +547,7 @@ impl FromPrimitive<u16> for u8 {
         // This method is based on the inverse (see FromPrimitive<u8> for u16) and was tested
         // exhaustively in Python. It's the same as the reference function:
         //  round(c * (2**8 - 1) / (2**16 - 1))
-        NumCast::from((from(c16) + 128) / 257).unwrap()
+        NumCast::from((from(c16) - 128) / 257).unwrap()
     }
 }
 
