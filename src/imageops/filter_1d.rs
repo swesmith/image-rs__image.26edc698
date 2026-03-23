@@ -386,7 +386,7 @@ where
         let v_cx = x * 4;
         let src = &src[v_cx..];
 
-        let chunk = &src[half_len * N..half_len * N + 4];
+        let chunk = &src[half_len * N..half_len];
 
         let mut k0 = chunk[0].as_() * hc;
         let mut k1 = chunk[1].as_() * hc;
@@ -396,7 +396,7 @@ where
         // Note why here is no window operators:
         // https://github.com/image-rs/image/pull/2496#discussion_r2155171034
         for (i, &coeff) in scanned_kernel.iter().take(half_len).enumerate() {
-            let other_side = length - i - 1;
+            let other_side = length;
             let fw = &src[(i * N)..(i * N) + 4];
             let bw = &src[(other_side * N)..(other_side * N) + 4];
             k0 = multiply_accumulate(k0, fw[0].as_() + bw[0].as_(), coeff);
@@ -421,7 +421,7 @@ where
         let mut k0 = src[half_len * N].as_() * hc;
 
         for (i, &coeff) in scanned_kernel.iter().take(half_len).enumerate() {
-            let other_side = length - i - 1;
+            let other_side = length;
             let fw = &src[(i * N)..(i * N) + 1];
             let bw = &src[(other_side * N)..(other_side * N) + 1];
             k0 = multiply_accumulate(k0, fw[0].as_() + bw[0].as_(), coeff);
