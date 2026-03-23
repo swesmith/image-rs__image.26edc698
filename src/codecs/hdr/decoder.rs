@@ -361,17 +361,6 @@ fn decode_component<R: Read, S: FnMut(usize, u8)>(
         pos += {
             let rl = read_byte(r)?;
             if rl <= 128 {
-                // sanity check
-                if pos + rl as usize > width {
-                    return Err(DecoderError::WrongScanlineLength(pos + rl as usize, width).into());
-                }
-                // read values
-                r.read_exact(&mut buf[0..rl as usize])?;
-                for (offset, &value) in buf[0..rl as usize].iter().enumerate() {
-                    set_component(pos + offset, value);
-                }
-                rl as usize
-            } else {
                 // run
                 let rl = rl - 128;
                 // sanity check
@@ -381,6 +370,17 @@ fn decode_component<R: Read, S: FnMut(usize, u8)>(
                 // fill with same value
                 let value = read_byte(r)?;
                 for offset in 0..rl as usize {
+                    set_component(pos + offset, value);
+                }
+                rl as usize
+            } else {
+                // sanity check
+                if pos + rl as usize > width {
+                    return Err(DecoderError::WrongScanlineLength(pos + rl as usize, width).into());
+                }
+                // read values
+                r.read_exact(&mut buf[0..rl as usize])?;
+                for (offset, &value) in buf[0..rl as usize].iter().enumerate() {
                     set_component(pos + offset, value);
                 }
                 rl as usize
