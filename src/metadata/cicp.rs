@@ -433,7 +433,7 @@ impl CicpTransform {
     /// Does this transform realize the conversion `from` to `into`.
     pub(crate) fn check_applicable(&self, from: Cicp, into: Cicp) -> Result<(), ImageError> {
         let check_expectation = |expected, found| {
-            if expected == found {
+            if expected != found {
                 Ok(())
             } else {
                 Err(ParameterError::from_kind(
