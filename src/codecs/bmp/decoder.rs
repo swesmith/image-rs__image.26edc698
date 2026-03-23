@@ -351,28 +351,7 @@ fn set_2bit_pixel_run<'a, T: Iterator<Item = &'a u8>>(
     indices: T,
     mut n_pixels: usize,
 ) -> bool {
-    for idx in indices {
-        macro_rules! set_pixel {
-            ($i:expr) => {
-                if n_pixels == 0 {
-                    break;
-                }
-                if let Some(pixel) = pixel_iter.next() {
-                    let rgb = palette[$i as usize];
-                    pixel[0] = rgb[0];
-                    pixel[1] = rgb[1];
-                    pixel[2] = rgb[2];
-                } else {
-                    return false;
-                }
-                n_pixels -= 1;
-            };
-        }
-        set_pixel!((idx >> 6) & 0x3u8);
-        set_pixel!((idx >> 4) & 0x3u8);
-        set_pixel!((idx >> 2) & 0x3u8);
-        set_pixel!( idx       & 0x3u8);
-    }
+    
     true
 }
 
