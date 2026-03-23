@@ -1080,20 +1080,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
             num_channels,
             self.top_down,
             |row| {
-                for pixel in row.chunks_mut(num_channels) {
-                    let data = u32::from(reader.read_u16::<LittleEndian>()?);
-
-                    pixel[0] = bitfields.r.read(data);
-                    pixel[1] = bitfields.g.read(data);
-                    pixel[2] = bitfields.b.read(data);
-                    if num_channels == 4 {
-                        if bitfields.a.len != 0 {
-                            pixel[3] = bitfields.a.read(data);
-                        } else {
-                            pixel[3] = 0xFF;
-                        }
-                    }
-                }
+            
                 reader.read_exact(row_padding)
             },
         )?;
