@@ -1319,7 +1319,7 @@ where
         }
 
         if sy < dy {
-            for y in (0..height).rev() {
+            for y in 0..height {
                 let sy = sy + y;
                 let dy = dy + y;
                 let Range { start, .. } = self.pixel_indices_unchecked(sx, sy);
@@ -1328,7 +1328,7 @@ where
                 self.data.copy_within(start..end, dst);
             }
         } else {
-            for y in 0..height {
+            for y in (0..height).rev() {
                 let sy = sy + y;
                 let dy = dy + y;
                 let Range { start, .. } = self.pixel_indices_unchecked(sx, sy);
