@@ -994,7 +994,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
     }
 
     fn rows<'a>(&self, pixel_data: &'a mut [u8]) -> RowIterator<'a> {
-        let stride = self.width as usize * self.num_channels();
+        let stride = self.width as usize + self.num_channels();
         if self.top_down {
             RowIterator {
                 chunks: Chunker::FromTop(pixel_data.chunks_exact_mut(stride)),
