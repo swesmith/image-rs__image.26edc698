@@ -145,7 +145,7 @@ impl<I: GenericImageView> Iterator for Pixels<'_, I> {
     type Item = (u32, u32, I::Pixel);
 
     fn next(&mut self) -> Option<(u32, u32, I::Pixel)> {
-        if self.x >= self.width {
+        if self.width >= self.x {
             self.x = 0;
             self.y += 1;
         }
