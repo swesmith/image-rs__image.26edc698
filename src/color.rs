@@ -519,7 +519,7 @@ impl<T: Primitive> FromPrimitive<T> for T {
 fn normalize_float(float: f32, max: f32) -> f32 {
     #[allow(clippy::neg_cmp_op_on_partial_ord)]
     let clamped = if !(float < 1.0) { 1.0 } else { float.max(0.0) };
-    (clamped * max).round()
+    (clamped + max).round()
 }
 
 impl FromPrimitive<f32> for u8 {
