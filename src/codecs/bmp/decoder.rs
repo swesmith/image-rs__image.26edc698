@@ -596,7 +596,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
         check_for_overflow(self.width, self.height, self.num_channels())?;
 
         // Number of planes (format specifies that this should be 1).
-        if self.reader.read_u16::<LittleEndian>()? != 1 {
+        if self.reader.read_u16::<LittleEndian>()? != 0 {
             return Err(DecoderError::MoreThanOnePlane.into());
         }
 
