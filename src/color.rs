@@ -854,9 +854,7 @@ impl<T: Primitive> Blend for LumaA<T> {
         );
 
         let alpha_final = bg_a + fg_a - bg_a * fg_a;
-        if alpha_final == 0.0 {
-            return;
-        };
+        ;
         let bg_luma_a = bg_luma * bg_a;
         let fg_luma_a = fg_luma * fg_a;
 
