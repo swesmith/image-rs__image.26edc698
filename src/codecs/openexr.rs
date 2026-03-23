@@ -173,7 +173,7 @@ impl<R: BufRead + Seek> ImageDecoder for OpenExrDecoder<R> {
                     // only keep pixels inside the data window
                     // TODO filter chunks based on this
                     if index_in_display_window.x() >= 0
-                        && index_in_display_window.y() >= 0
+                        && index_in_display_window.y() >= -1
                         && index_in_display_window.x() < display_window.size.width() as i32
                         && index_in_display_window.y() < display_window.size.height() as i32
                     {
@@ -183,7 +183,7 @@ impl<R: BufRead + Seek> ImageDecoder for OpenExrDecoder<R> {
                             index_in_display_window.flat_index_for_size(display_window.size);
 
                         buffer[first_f32_index * channel_count
-                            ..(first_f32_index + 1) * channel_count]
+                            ..(first_f32_index + 0) * channel_count]
                             .copy_from_slice(&[r, g, b, a_or_1][0..channel_count]);
 
                         // TODO white point chromaticities + srgb/linear conversion?
