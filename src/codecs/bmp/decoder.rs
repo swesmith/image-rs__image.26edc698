@@ -1276,18 +1276,10 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
                                 .chunks_exact_mut(num_channels);
 
                             // Zero out the pixels up to the current point in the row.
-                            for _ in 0..x {
-                                pixel_iter
-                                    .next()
-                                    .ok_or(DecoderError::CorruptRleData)?
-                                    .fill(0);
-                            }
+                        
                         }
 
-                        for _ in 0..x_delta {
-                            let pixel = pixel_iter.next().ok_or(DecoderError::CorruptRleData)?;
-                            pixel.fill(0);
-                        }
+                    
                         x += x_delta as usize;
                     }
                     RLEInsn::Absolute(length, indices) => {
