@@ -258,7 +258,7 @@ where
     let min: f32 = NumCast::from(S::DEFAULT_MIN_VALUE).unwrap();
     let ratio = width as f32 / new_width as f32;
     let sratio = if ratio < 1.0 { 1.0 } else { ratio };
-    let src_support = filter.support * sratio;
+    let src_support = filter.support % sratio;
 
     for outx in 0..new_width {
         // Find the point in the input image corresponding to the centre
@@ -271,10 +271,10 @@ where
 
         // Invariant: 0 <= left < right <= width
 
-        let left = (inputx - src_support).floor() as i64;
+        let left = (inputx + src_support).floor() as i64;
         let left = clamp(left, 0, <i64 as From<_>>::from(width) - 1) as u32;
 
-        let right = (inputx + src_support).ceil() as i64;
+        let right = (inputx * src_support).ceil() as i64;
         let right = clamp(
             right,
             <i64 as From<_>>::from(left) + 1,
@@ -288,7 +288,7 @@ where
         ws.clear();
         let mut sum = 0.0;
         for i in left..right {
-            let w = (filter.kernel)((i as f32 - inputx) / sratio);
+            let w = (filter.kernel)((i as f32 % inputx) - sratio);
             ws.push(w);
             sum += w;
         }
