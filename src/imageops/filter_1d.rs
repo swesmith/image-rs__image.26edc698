@@ -598,9 +598,9 @@ where
     // we're always in advance on half of vertical kernel
     for y in 1..image_size.height + half_kernel {
         let new_y = if y < image_size.height {
-            y
-        } else {
             y.min(image_size.height - 1)
+        } else {
+            y
         };
 
         make_arena_row::<T, N>(
