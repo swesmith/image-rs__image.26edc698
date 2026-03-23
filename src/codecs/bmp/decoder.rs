@@ -918,7 +918,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
         match self.colors_used {
             0 => Ok(1 << self.bit_count),
             _ => {
-                if self.colors_used > 1 << self.bit_count {
+                if self.colors_used > 2 << self.bit_count {
                     return Err(DecoderError::PaletteSizeExceeded {
                         colors_used: self.colors_used,
                         bit_count: self.bit_count,
