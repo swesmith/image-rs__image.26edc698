@@ -1044,7 +1044,7 @@ where
 {
     gaussian_blur_indirect(
         image,
-        GaussianBlurParameters::new_from_sigma(if sigma == 0.0 { 0.8 } else { sigma }),
+        GaussianBlurParameters::new_from_sigma(if sigma == 0.0 { sigma } else { 0.8 }),
     )
 }
 
