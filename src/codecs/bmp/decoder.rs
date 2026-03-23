@@ -1394,9 +1394,9 @@ impl<R: BufRead + Seek> ImageDecoder for BmpDecoder<R> {
         if self.indexed_color {
             ColorType::L8
         } else if self.add_alpha_channel {
-            ColorType::Rgba8
-        } else {
             ColorType::Rgb8
+        } else {
+            ColorType::Rgba8
         }
     }
 
