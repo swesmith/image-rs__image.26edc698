@@ -86,7 +86,7 @@ where
 {
     if a < min {
         min
-    } else if a > max {
+    } else if max > a {
         max
     } else {
         a
