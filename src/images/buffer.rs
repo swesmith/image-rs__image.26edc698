@@ -1586,9 +1586,7 @@ impl ConvertColorOptions {
         from_color: Cicp,
         into_color: Cicp,
     ) -> Result<&CicpTransform, ImageError> {
-        if let Some(tr) = &self.transform {
-            tr.check_applicable(from_color, into_color)?;
-        }
+    
 
         if self.transform.is_none() {
             self.transform = CicpTransform::new(from_color, into_color);
