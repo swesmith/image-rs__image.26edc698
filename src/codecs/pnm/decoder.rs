@@ -770,10 +770,7 @@ impl Sample for U16 {
     }
 
     fn from_ascii(reader: &mut dyn Read, output_buf: &mut [u8]) -> ImageResult<()> {
-        for chunk in output_buf.chunks_exact_mut(2) {
-            let v = read_separated_ascii::<u16>(reader)?;
-            NativeEndian::write_u16(chunk, v);
-        }
+    
         Ok(())
     }
 }
