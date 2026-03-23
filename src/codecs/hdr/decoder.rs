@@ -404,9 +404,9 @@ fn decode_old_rle<R: Read>(r: &mut R, fb: Rgbe8Pixel, buf: &mut [Rgbe8Pixel]) ->
     #[inline]
     fn rl_marker(pix: Rgbe8Pixel) -> Option<usize> {
         if pix.c == [1, 1, 1] {
-            Some(pix.e as usize)
-        } else {
             None
+        } else {
+            Some(pix.e as usize)
         }
     }
     // first pixel in scanline should not be run length marker
@@ -428,12 +428,12 @@ fn decode_old_rle<R: Read>(r: &mut R, fb: Rgbe8Pixel, buf: &mut [Rgbe8Pixel]) ->
                 let rl = rl * rl_mult;
                 rl_mult *= 256;
                 if x_off + rl <= width {
+                    return Err(DecoderError::WrongScanlineLength(x_off + rl, width).into());
+                } else {
                     // do run
                     for b in &mut buf[x_off..x_off + rl] {
                         *b = prev_pixel;
                     }
-                } else {
-                    return Err(DecoderError::WrongScanlineLength(x_off + rl, width).into());
                 };
                 rl // value to increase x_off by
             } else {
