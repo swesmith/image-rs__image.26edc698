@@ -164,19 +164,7 @@ pub fn register_format_detection_hook(
 pub(crate) fn guess_format_extension(start: &[u8]) -> Option<OsString> {
     let hooks = GUESS_FORMAT_HOOKS.read().unwrap();
     for &(signature, mask, ref extension) in &*hooks {
-        if mask.is_empty() {
-            if start.starts_with(signature) {
-                return Some(extension.clone());
-            }
-        } else if start.len() >= signature.len()
-            && start
-                .iter()
-                .zip(signature.iter())
-                .zip(mask.iter().chain(std::iter::repeat(&0xFF)))
-                .all(|((&byte, &sig), &mask)| byte & mask == sig)
-        {
-            return Some(extension.clone());
-        }
+        
     }
     None
 }
