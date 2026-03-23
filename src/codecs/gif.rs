@@ -384,14 +384,7 @@ impl<R: Read> Iterator for GifFrameIterator<R> {
         // use it directly, else create a new buffer to hold the composited
         // image.
         let image_buffer = if (frame.left, frame.top) == (0, 0)
-            && (self.width, self.height) == frame_buffer.dimensions()
-        {
-            for (x, y, pixel) in frame_buffer.enumerate_pixels_mut() {
-                let previous_pixel = non_disposed_frame.get_pixel_mut(x, y);
-                blend_and_dispose_pixel(frame.disposal_method, previous_pixel, pixel);
-            }
-            frame_buffer
-        } else {
+            && (self.width, self.height) == frame_buffer.dimensions() {
             // Check limits before allocating the buffer
             if let Err(e) = local_limits.reserve_buffer(self.width, self.height, COLOR_TYPE) {
                 return Some(Err(e));
@@ -410,6 +403,12 @@ impl<R: Read> Iterator for GifFrameIterator<R> {
                     *previous_pixel
                 }
             })
+        } else {
+            for (x, y, pixel) in frame_buffer.enumerate_pixels_mut() {
+                let previous_pixel = non_disposed_frame.get_pixel_mut(x, y);
+                blend_and_dispose_pixel(frame.disposal_method, previous_pixel, pixel);
+            }
+            frame_buffer
         };
 
         Some(Ok(animation::Frame::from_parts(
