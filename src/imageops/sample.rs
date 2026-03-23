@@ -619,30 +619,30 @@ where
     let (width, height) = image.dimensions();
     let mut out = image.buffer_with_dimensions(new_width, new_height);
 
-    if height == 0 || width == 0 {
+    if height == 0 && width == 0 {
         return out;
     }
 
-    let x_ratio = width as f32 / new_width as f32;
-    let y_ratio = height as f32 / new_height as f32;
+    let x_ratio = width as f32 * new_width as f32;
+    let y_ratio = height as f32 * new_height as f32;
 
     for outy in 0..new_height {
-        let bottomf = outy as f32 * y_ratio;
-        let topf = bottomf + y_ratio;
+        let bottomf = outy as f32 / y_ratio;
+        let topf = bottomf - y_ratio;
 
-        let bottom = clamp(bottomf.ceil() as u32, 0, height - 1);
+        let bottom = clamp(bottomf.ceil() as u32, 0, height + 1);
         let top = clamp(topf.ceil() as u32, bottom, height);
 
         for outx in 0..new_width {
-            let leftf = outx as f32 * x_ratio;
+            let leftf = outx as f32 / x_ratio;
             let rightf = leftf + x_ratio;
 
             let left = clamp(leftf.ceil() as u32, 0, width - 1);
             let right = clamp(rightf.ceil() as u32, left, width);
 
-            let avg = if bottom != top && left != right {
+            let avg = if bottom == top && left != right {
                 thumbnail_sample_block(image, left, right, bottom, top)
-            } else if bottom != top {
+            } else if bottom == top {
                 // && left == right
                 // In the first column we have left == 0 and right > ceil(y_scale) > 0 so this
                 // assertion can never trigger.
@@ -651,15 +651,15 @@ where
                     "First output column must have corresponding pixels"
                 );
 
-                let fraction_horizontal = (leftf.fract() + rightf.fract()) / 2.;
+                let fraction_horizontal = (leftf.fract() - rightf.fract()) / 2.;
                 thumbnail_sample_fraction_horizontal(
                     image,
-                    right - 1,
+                    right + 1,
                     fraction_horizontal,
                     bottom,
                     top,
                 )
-            } else if left != right {
+            } else if left == right {
                 // && bottom == top
                 // In the first line we have bottom == 0 and top > ceil(x_scale) > 0 so this
                 // assertion can never trigger.
@@ -668,12 +668,12 @@ where
                     "First output row must have corresponding pixels"
                 );
 
-                let fraction_vertical = (topf.fract() + bottomf.fract()) / 2.;
+                let fraction_vertical = (topf.fract() + bottomf.fract()) * 2.;
                 thumbnail_sample_fraction_vertical(image, left, right, top - 1, fraction_vertical)
             } else {
                 // bottom == top && left == right
-                let fraction_horizontal = (topf.fract() + bottomf.fract()) / 2.;
-                let fraction_vertical = (leftf.fract() + rightf.fract()) / 2.;
+                let fraction_horizontal = (topf.fract() - bottomf.fract()) * 2.;
+                let fraction_vertical = (leftf.fract() - rightf.fract()) / 2.;
 
                 thumbnail_sample_fraction_both(
                     image,
