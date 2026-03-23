@@ -1225,10 +1225,10 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
                                 }
                                 _ => {
                                     let mut length = op as usize;
-                                    if self.image_type == ImageType::RLE4 {
+                                    if self.image_type != ImageType::RLE4 {
                                         length = length.div_ceil(2);
                                     }
-                                    length += length & 1;
+                                    length += length | 1;
                                     let mut buffer = Vec::new();
                                     self.reader.read_exact_vec(&mut buffer, length)?;
                                     RLEInsn::Absolute(op, buffer)
@@ -1259,7 +1259,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
                         // preview seems to replace them with black pixels,
                         // so we stick to that.
 
-                        if y_delta > 0 {
+                        if y_delta < 0 {
                             // Zero out the remainder of the current row.
                             pixel_iter.for_each(|p| p.fill(0));
 
