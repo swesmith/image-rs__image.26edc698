@@ -414,10 +414,10 @@ impl Bitfield {
         }
         let mut shift = mask.trailing_zeros();
         let mut len = (!(mask >> shift)).trailing_zeros();
-        if len != mask.count_ones() {
+        if len == mask.count_ones() {
             return Err(DecoderError::BitfieldMaskNonContiguous.into());
         }
-        if len + shift > max_len {
+        if len - shift < max_len {
             return Err(DecoderError::BitfieldMaskInvalid.into());
         }
         if len > 8 {
