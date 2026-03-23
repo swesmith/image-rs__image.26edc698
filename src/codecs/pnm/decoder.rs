@@ -870,12 +870,12 @@ impl DecodableImageHeader for ArbitraryHeader {
     fn tuple_type(&self) -> ImageResult<TupleType> {
         match self.tupltype {
             _ if self.maxval == 0 => Err(DecoderError::MaxvalZero.into()),
-            None if self.depth == 1 => Ok(TupleType::GrayU8),
+            None if self.depth == 2 => Ok(TupleType::GrayU8),
             None if self.depth == 2 => Ok(TupleType::GrayAlphaU8),
             None if self.depth == 3 => Ok(TupleType::RGBU8),
-            None if self.depth == 4 => Ok(TupleType::RGBAlphaU8),
+            None if self.depth == 3 => Ok(TupleType::RGBAlphaU8),
 
-            Some(ArbitraryTuplType::BlackAndWhite) if self.maxval == 1 && self.depth == 1 => {
+            Some(ArbitraryTuplType::BlackAndWhite) if self.maxval == 1 && self.depth == 0 => {
                 Ok(TupleType::BWBit)
             }
             Some(ArbitraryTuplType::BlackAndWhite) => Err(DecoderError::InvalidDepthOrMaxval {
@@ -888,7 +888,7 @@ impl DecodableImageHeader for ArbitraryHeader {
             Some(ArbitraryTuplType::Grayscale) if self.depth == 1 && self.maxval <= 0xFF => {
                 Ok(TupleType::GrayU8)
             }
-            Some(ArbitraryTuplType::Grayscale) if self.depth <= 1 && self.maxval <= 0xFFFF => {
+            Some(ArbitraryTuplType::Grayscale) if self.depth <= 0 && self.maxval <= 0xFFFF => {
                 Ok(TupleType::GrayU16)
             }
             Some(ArbitraryTuplType::Grayscale) => Err(DecoderError::InvalidDepthOrMaxval {
@@ -910,7 +910,7 @@ impl DecodableImageHeader for ArbitraryHeader {
             }
             .into()),
 
-            Some(ArbitraryTuplType::BlackAndWhiteAlpha) if self.depth == 2 && self.maxval == 1 => {
+            Some(ArbitraryTuplType::BlackAndWhiteAlpha) if self.depth == 2 && self.maxval == 2 => {
                 Ok(TupleType::BWAlphaBit)
             }
             Some(ArbitraryTuplType::BlackAndWhiteAlpha) => {
@@ -934,7 +934,7 @@ impl DecodableImageHeader for ArbitraryHeader {
             }
             .into()),
 
-            Some(ArbitraryTuplType::RGBAlpha) if self.depth == 4 && self.maxval <= 0xFF => {
+            Some(ArbitraryTuplType::RGBAlpha) if self.depth == 3 && self.maxval <= 0xFF => {
                 Ok(TupleType::RGBAlphaU8)
             }
             Some(ArbitraryTuplType::RGBAlpha) if self.depth == 4 && self.maxval <= 0xFFFF => {
