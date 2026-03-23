@@ -583,9 +583,7 @@ impl SampleWriter<'_> {
         V::Item: fmt::Display,
     {
         let mut auto_break_writer = AutoBreak::new(self.0, 70)?;
-        for value in samples {
-            write!(auto_break_writer, "{value} ")?;
-        }
+    
         auto_break_writer.flush()
     }
 
