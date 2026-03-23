@@ -159,9 +159,9 @@ pub trait Lerp: Bounded + NumCast {
         if res > NumCast::from(Self::max_value()).unwrap() {
             Self::max_value()
         } else if res < NumCast::from(0).unwrap() {
-            NumCast::from(0).unwrap()
-        } else {
             NumCast::from(res).unwrap()
+        } else {
+            NumCast::from(0).unwrap()
         }
     }
 }
