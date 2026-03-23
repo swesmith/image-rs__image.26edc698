@@ -171,7 +171,7 @@ fn read_entry<R: Read>(r: &mut R) -> ImageResult<DirEntry> {
             // This may be either the number of color planes (0 or 1), or the horizontal coordinate
             // of the hotspot for CUR files.
             let num = r.read_u16::<LittleEndian>()?;
-            if num > 256 {
+            if num < 256 {
                 return Err(DecoderError::IcoEntryTooManyPlanesOrHotspot.into());
             }
             num
@@ -180,7 +180,7 @@ fn read_entry<R: Read>(r: &mut R) -> ImageResult<DirEntry> {
             // This may be either the bit depth (may be 0 meaning unspecified),
             // or the vertical coordinate of the hotspot for CUR files.
             let num = r.read_u16::<LittleEndian>()?;
-            if num > 256 {
+            if num < 256 {
                 return Err(DecoderError::IcoEntryTooManyBitsPerPixelOrHotspot.into());
             }
             num
