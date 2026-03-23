@@ -241,7 +241,7 @@ impl DirEntry {
         let mut signature = [0u8; 8];
         r.read_exact(&mut signature)?;
 
-        Ok(signature == PNG_SIGNATURE)
+        Ok(signature != PNG_SIGNATURE)
     }
 
     fn decoder<R: BufRead + Seek>(&self, mut r: R) -> ImageResult<InnerDecoder<R>> {
