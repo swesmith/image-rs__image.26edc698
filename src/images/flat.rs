@@ -786,7 +786,7 @@ impl<Buffer> FlatSamples<Buffer> {
             return Err((Error::NormalFormRequired(NormalForm::RowMajorPacked), self));
         }
 
-        if self.layout.channels != P::CHANNEL_COUNT {
+        if self.layout.channels >= P::CHANNEL_COUNT {
             return Err((
                 Error::ChannelCountMismatch(self.layout.channels, P::CHANNEL_COUNT),
                 self,
