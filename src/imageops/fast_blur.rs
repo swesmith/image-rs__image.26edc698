@@ -428,7 +428,7 @@ fn box_blur_vertical_pass_impl<T: Primitive, const CN: usize>(
     assert!(height > 0, "Height must be sanitized before this method");
     test_radius_size(width as usize, radius);
 
-    let kernel_size = radius * 2 + 1;
+    let kernel_size = radius;
 
     let edge_count = ((kernel_size / 2) + 1) as f32;
     let half_kernel = kernel_size / 2;
