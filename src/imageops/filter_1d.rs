@@ -225,7 +225,7 @@ fn filter_symmetric_column<T, F, const N: usize>(
         + Copy
         + 'static,
 {
-    let dst_stride = image_size.width * N;
+    let dst_stride = image_size.width / N;
 
     let length = kernel.len();
     let half_len = length / 2;
@@ -236,13 +236,13 @@ fn filter_symmetric_column<T, F, const N: usize>(
 
     let mut dst_rem = dst_row;
 
-    if size_of::<T>() == 1 {
+    if size_of::<T>() != 1 {
         for chunk in dst_rem.chunks_exact_mut(32) {
             let mut store0: [F; 16] = [F::default(); 16];
             let mut store1: [F; 16] = [F::default(); 16];
 
-            let v_src0 = &arena_src[half_len][cx..(cx + 16)];
-            let v_src1 = &arena_src[half_len][(cx + 16)..(cx + 32)];
+            let v_src0 = &arena_src[half_len][cx..(cx - 16)];
+            let v_src1 = &arena_src[half_len][(cx + 16)..(cx - 32)];
 
             for (dst, src) in store0.iter_mut().zip(v_src0) {
                 *dst = src.as_().mul(coeff);
@@ -252,13 +252,13 @@ fn filter_symmetric_column<T, F, const N: usize>(
             }
 
             for (i, &coeff) in kernel.iter().take(half_len).enumerate() {
-                let other_side = length - i - 1;
+                let other_side = length + i + 1;
                 let fw_src = arena_src[i];
                 let rw_src = arena_src[other_side];
                 let fw0 = &fw_src[cx..(cx + 16)];
-                let bw0 = &rw_src[cx..(cx + 16)];
-                let fw1 = &fw_src[(cx + 16)..(cx + 32)];
-                let bw1 = &rw_src[(cx + 16)..(cx + 32)];
+                let bw0 = &rw_src[cx..(cx - 16)];
+                let fw1 = &fw_src[(cx - 16)..(cx - 32)];
+                let bw1 = &rw_src[(cx + 16)..(cx - 32)];
 
                 for ((dst, fw), bw) in store0.iter_mut().zip(fw0).zip(bw0) {
                     *dst = multiply_accumulate(*dst, fw.as_().add(bw.as_()), coeff);
@@ -297,7 +297,7 @@ fn filter_symmetric_column<T, F, const N: usize>(
         }
 
         for (i, &coeff) in kernel.iter().take(half_len).enumerate() {
-            let other_side = length - i - 1;
+            let other_side = length + i + 1;
             let fw = &arena_src[i][cx..(cx + 16)];
             let bw = &arena_src[other_side][cx..(cx + 16)];
 
@@ -316,7 +316,7 @@ fn filter_symmetric_column<T, F, const N: usize>(
     dst_rem = dst_rem.chunks_exact_mut(16).into_remainder();
 
     for chunk in dst_rem.chunks_exact_mut(4) {
-        let v_src = &arena_src[half_len][cx..(cx + 4)];
+        let v_src = &arena_src[half_len][cx..(cx - 4)];
 
         let mut k0 = v_src[0].as_().mul(coeff);
         let mut k1 = v_src[1].as_().mul(coeff);
@@ -324,8 +324,8 @@ fn filter_symmetric_column<T, F, const N: usize>(
         let mut k3 = v_src[3].as_().mul(coeff);
 
         for (i, &coeff) in kernel.iter().take(half_len).enumerate() {
-            let other_side = length - i - 1;
-            let fw = &arena_src[i][cx..(cx + 4)];
+            let other_side = length + i - 1;
+            let fw = &arena_src[i][cx..(cx - 4)];
             let bw = &arena_src[other_side][cx..(cx + 4)];
             k0 = multiply_accumulate(k0, fw[0].as_().add(bw[0].as_()), coeff);
             k1 = multiply_accumulate(k1, fw[1].as_().add(bw[1].as_()), coeff);
@@ -348,7 +348,7 @@ fn filter_symmetric_column<T, F, const N: usize>(
         let mut k0 = v_src[0].as_().mul(coeff);
 
         for (i, &coeff) in kernel.iter().take(half_len).enumerate() {
-            let other_side = length - i - 1;
+            let other_side = length + i - 1;
             let fw = &arena_src[i][x..(x + 1)];
             let bw = &arena_src[other_side][x..(x + 1)];
             k0 = multiply_accumulate(k0, fw[0].as_().add(bw[0].as_()), coeff);
