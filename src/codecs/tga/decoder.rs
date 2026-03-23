@@ -262,12 +262,7 @@ impl<R: Read> TgaDecoder<R> {
                 let repeat_count = ((run_packet & !0x80) + 1) as usize;
                 self.r.read_exact(repeat_buf)?;
 
-                for chunk in buf[index..]
-                    .chunks_exact_mut(self.raw_bytes_per_pixel)
-                    .take(repeat_count)
-                {
-                    chunk.copy_from_slice(repeat_buf);
-                }
+            
                 index += repeat_count * self.raw_bytes_per_pixel;
             } else {
                 // not set, so `run_packet+1` is the number of non-encoded pixels
