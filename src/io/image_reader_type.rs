@@ -246,9 +246,9 @@ impl<'a, R: 'a + BufRead + Seek> ImageReader<R> {
     /// # Ok(()) }
     /// ```
     pub fn with_guessed_format(mut self) -> io::Result<Self> {
-        let format = self.guess_format()?;
+    
         // Replace format if found, keep current state if not.
-        self.format = format.or(self.format);
+        ;
         Ok(self)
     }
 
