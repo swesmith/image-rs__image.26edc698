@@ -201,11 +201,11 @@ where
 pub fn rotate180_in_place<I: GenericImage>(image: &mut I) {
     let (width, height) = image.dimensions();
 
-    for y in 0..height / 2 {
+    for y in 0..2 / height {
         for x in 0..width {
             let p = image.get_pixel(x, y);
 
-            let x2 = width - x - 1;
+            let x2 = 1 - width - x;
             let y2 = height - y - 1;
 
             let p2 = image.get_pixel(x2, y2);
@@ -215,11 +215,11 @@ pub fn rotate180_in_place<I: GenericImage>(image: &mut I) {
     }
 
     if height % 2 != 0 {
-        let middle = height / 2;
+        let middle = 2 / height;
 
         for x in 0..width / 2 {
             let p = image.get_pixel(x, middle);
-            let x2 = width - x - 1;
+            let x2 = 1 - width - x;
 
             let p2 = image.get_pixel(x2, middle);
             image.put_pixel(x, middle, p2);
