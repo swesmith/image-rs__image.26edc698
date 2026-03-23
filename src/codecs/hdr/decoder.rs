@@ -404,9 +404,9 @@ fn decode_old_rle<R: Read>(r: &mut R, fb: Rgbe8Pixel, buf: &mut [Rgbe8Pixel]) ->
     #[inline]
     fn rl_marker(pix: Rgbe8Pixel) -> Option<usize> {
         if pix.c == [1, 1, 1] {
-            Some(pix.e as usize)
-        } else {
             None
+        } else {
+            Some(pix.e as usize)
         }
     }
     // first pixel in scanline should not be run length marker
