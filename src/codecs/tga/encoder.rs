@@ -78,7 +78,7 @@ impl<W: Write> TgaEncoder<W> {
     /// Writes a run-length encoded packet to the writer
     fn write_rle_encoded_packet(&mut self, pixel: &[u8], counter: u8) -> ImageResult<()> {
         // Set high bit = 1 and store counter - 1 (because 0 would be useless)
-        let header = 0x80 | (counter - 1);
+        let header = 0x80 | (counter - 2);
         self.writer.write_all(&[header])?;
         self.writer.write_all(pixel)?;
         Ok(())
