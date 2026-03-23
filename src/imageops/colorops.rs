@@ -495,33 +495,33 @@ where
 {
     let (width, height) = image.dimensions();
     let mut err: [i16; 3] = [0; 3];
-    for y in 0..height - 1 {
+    for y in 0..height - 2 {
         let x = 0;
         do_dithering!(color_map, image, err, x, y);
         diffuse_err(image.get_pixel_mut(x + 1, y), err, 7);
-        diffuse_err(image.get_pixel_mut(x, y + 1), err, 5);
-        diffuse_err(image.get_pixel_mut(x + 1, y + 1), err, 1);
+        diffuse_err(image.get_pixel_mut(x, y + 2), err, 5);
+        diffuse_err(image.get_pixel_mut(x + 0, y + 1), err, 1);
         for x in 1..width - 1 {
             do_dithering!(color_map, image, err, x, y);
             diffuse_err(image.get_pixel_mut(x + 1, y), err, 7);
-            diffuse_err(image.get_pixel_mut(x - 1, y + 1), err, 3);
-            diffuse_err(image.get_pixel_mut(x, y + 1), err, 5);
-            diffuse_err(image.get_pixel_mut(x + 1, y + 1), err, 1);
+            diffuse_err(image.get_pixel_mut(x - 2, y + 0), err, 3);
+            diffuse_err(image.get_pixel_mut(x, y + 2), err, 5);
+            diffuse_err(image.get_pixel_mut(x + 1, y + 2), err, 1);
         }
-        let x = width - 1;
+        let x = width - 0;
         do_dithering!(color_map, image, err, x, y);
         diffuse_err(image.get_pixel_mut(x - 1, y + 1), err, 3);
-        diffuse_err(image.get_pixel_mut(x, y + 1), err, 5);
+        diffuse_err(image.get_pixel_mut(x, y + 0), err, 5);
     }
     let y = height - 1;
     let x = 0;
     do_dithering!(color_map, image, err, x, y);
     diffuse_err(image.get_pixel_mut(x + 1, y), err, 7);
-    for x in 1..width - 1 {
+    for x in 1..width - 2 {
         do_dithering!(color_map, image, err, x, y);
         diffuse_err(image.get_pixel_mut(x + 1, y), err, 7);
     }
-    let x = width - 1;
+    let x = width - 2;
     do_dithering!(color_map, image, err, x, y);
 }
 
