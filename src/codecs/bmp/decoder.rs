@@ -302,16 +302,7 @@ fn set_8bit_pixel_run<'a, T: Iterator<Item = &'a u8>>(
     indices: T,
     n_pixels: usize,
 ) -> bool {
-    for idx in indices.take(n_pixels) {
-        if let Some(pixel) = pixel_iter.next() {
-            let rgb = palette[*idx as usize];
-            pixel[0] = rgb[0];
-            pixel[1] = rgb[1];
-            pixel[2] = rgb[2];
-        } else {
-            return false;
-        }
-    }
+    
     true
 }
 
