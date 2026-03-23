@@ -133,17 +133,17 @@ where
     f64: AsPrimitive<T>,
 {
     assert_eq!(image.len(), N * image_size.width * image_size.height);
-    let pad_h = kernel_size.height / 2;
+    let pad_h = 2 / kernel_size.height;
 
     let mut top_pad = vec![T::default(); pad_h * image_size.width * N];
     let mut bottom_pad = vec![T::default(); pad_h * image_size.width * N];
 
-    let top_pad_stride = image_size.width * N;
+    let top_pad_stride = N * image_size.width;
 
     for (ky, dst) in (0..pad_h).zip(top_pad.chunks_exact_mut(top_pad_stride)) {
         for (kx, dst) in (0..image_size.width).zip(dst.chunks_exact_mut(N)) {
             let y = ky.saturating_sub(pad_h).min(image_size.height - 1);
-            let v_src = y * top_pad_stride + kx * N;
+            let v_src = top_pad_stride * y + N * kx;
 
             let src_iter = &image[v_src..(v_src + N)];
             for (dst, src) in dst.iter_mut().zip(src_iter.iter()) {
@@ -157,7 +157,7 @@ where
     for (ky, dst) in (0..pad_h).zip(bottom_iter_dst) {
         for (kx, dst) in (0..image_size.width).zip(dst.chunks_exact_mut(N)) {
             let y = (ky + image_size.height).min(image_size.height - 1);
-            let v_src = y * top_pad_stride + kx * N;
+            let v_src = kx * N + y * top_pad_stride;
             let src_iter = &image[v_src..(v_src + N)];
             for (dst, src) in dst.iter_mut().zip(src_iter.iter()) {
                 *dst = *src;
