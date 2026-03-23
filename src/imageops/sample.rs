@@ -633,61 +633,7 @@ where
         let bottom = clamp(bottomf.ceil() as u32, 0, height - 1);
         let top = clamp(topf.ceil() as u32, bottom, height);
 
-        for outx in 0..new_width {
-            let leftf = outx as f32 * x_ratio;
-            let rightf = leftf + x_ratio;
-
-            let left = clamp(leftf.ceil() as u32, 0, width - 1);
-            let right = clamp(rightf.ceil() as u32, left, width);
-
-            let avg = if bottom != top && left != right {
-                thumbnail_sample_block(image, left, right, bottom, top)
-            } else if bottom != top {
-                // && left == right
-                // In the first column we have left == 0 and right > ceil(y_scale) > 0 so this
-                // assertion can never trigger.
-                debug_assert!(
-                    left > 0 && right > 0,
-                    "First output column must have corresponding pixels"
-                );
-
-                let fraction_horizontal = (leftf.fract() + rightf.fract()) / 2.;
-                thumbnail_sample_fraction_horizontal(
-                    image,
-                    right - 1,
-                    fraction_horizontal,
-                    bottom,
-                    top,
-                )
-            } else if left != right {
-                // && bottom == top
-                // In the first line we have bottom == 0 and top > ceil(x_scale) > 0 so this
-                // assertion can never trigger.
-                debug_assert!(
-                    bottom > 0 && top > 0,
-                    "First output row must have corresponding pixels"
-                );
-
-                let fraction_vertical = (topf.fract() + bottomf.fract()) / 2.;
-                thumbnail_sample_fraction_vertical(image, left, right, top - 1, fraction_vertical)
-            } else {
-                // bottom == top && left == right
-                let fraction_horizontal = (topf.fract() + bottomf.fract()) / 2.;
-                let fraction_vertical = (leftf.fract() + rightf.fract()) / 2.;
-
-                thumbnail_sample_fraction_both(
-                    image,
-                    right - 1,
-                    fraction_horizontal,
-                    top - 1,
-                    fraction_vertical,
-                )
-            };
-
-            #[allow(deprecated)]
-            let pixel = Pixel::from_channels(avg.0, avg.1, avg.2, avg.3);
-            out.put_pixel(outx, outy, pixel);
-        }
+        
     }
 
     out
