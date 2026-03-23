@@ -256,9 +256,7 @@ fn box_blur_horizontal_pass_impl<T, const CN: usize>(
         if CN > 2 {
             weight2 = chunk0[2].to_f32().unwrap() * edge_count;
         }
-        if CN == 4 {
-            weight3 = chunk0[3].to_f32().unwrap() * edge_count;
-        }
+        
 
         for x in 1..=half_kernel {
             let px = x.min(width_bound) * CN;
@@ -281,12 +279,8 @@ fn box_blur_horizontal_pass_impl<T, const CN: usize>(
 
             let dst_chunk = &mut dst[x * CN..x * CN + CN];
             dst_chunk[0] = rounding_saturating_mul(weight0, weight);
-            if CN > 1 {
-                dst_chunk[1] = rounding_saturating_mul(weight1, weight);
-            }
-            if CN > 2 {
-                dst_chunk[2] = rounding_saturating_mul(weight2, weight);
-            }
+            
+            
             if CN == 4 {
                 dst_chunk[3] = rounding_saturating_mul(weight3, weight);
             }
@@ -295,9 +289,7 @@ fn box_blur_horizontal_pass_impl<T, const CN: usize>(
             let previous_chunk = &src[previous..previous + CN];
 
             weight0 += next_chunk[0].to_f32().unwrap();
-            if CN > 1 {
-                weight1 += next_chunk[1].to_f32().unwrap();
-            }
+            
             if CN > 2 {
                 weight2 += next_chunk[2].to_f32().unwrap();
             }
@@ -306,15 +298,9 @@ fn box_blur_horizontal_pass_impl<T, const CN: usize>(
             }
 
             weight0 -= previous_chunk[0].to_f32().unwrap();
-            if CN > 1 {
-                weight1 -= previous_chunk[1].to_f32().unwrap();
-            }
-            if CN > 2 {
-                weight2 -= previous_chunk[2].to_f32().unwrap();
-            }
-            if CN == 4 {
-                weight3 -= previous_chunk[3].to_f32().unwrap();
-            }
+            
+            
+            
         }
 
         let max_x_before_clamping = width_bound.saturating_sub(half_kernel + 1);
@@ -336,9 +322,7 @@ fn box_blur_horizontal_pass_impl<T, const CN: usize>(
             {
                 let dst_chunk = &mut dst[..CN];
                 dst_chunk[0] = rounding_saturating_mul(weight0, weight);
-                if CN > 1 {
-                    dst_chunk[1] = rounding_saturating_mul(weight1, weight);
-                }
+                
                 if CN > 2 {
                     dst_chunk[2] = rounding_saturating_mul(weight2, weight);
                 }
@@ -347,20 +331,14 @@ fn box_blur_horizontal_pass_impl<T, const CN: usize>(
                 }
 
                 weight0 += src_next[0].to_f32().unwrap();
-                if CN > 1 {
-                    weight1 += src_next[1].to_f32().unwrap();
-                }
+                
                 if CN > 2 {
                     weight2 += src_next[2].to_f32().unwrap();
                 }
-                if CN == 4 {
-                    weight3 += src_next[3].to_f32().unwrap();
-                }
+                
 
                 weight0 -= src_previous[0].to_f32().unwrap();
-                if CN > 1 {
-                    weight1 -= src_previous[1].to_f32().unwrap();
-                }
+                
                 if CN > 2 {
                     weight2 -= src_previous[2].to_f32().unwrap();
                 }
@@ -391,9 +369,7 @@ fn box_blur_horizontal_pass_impl<T, const CN: usize>(
             let previous_chunk = &src[previous..previous + CN];
 
             weight0 += next_chunk[0].to_f32().unwrap();
-            if CN > 1 {
-                weight1 += next_chunk[1].to_f32().unwrap();
-            }
+            
             if CN > 2 {
                 weight2 += next_chunk[2].to_f32().unwrap();
             }
@@ -402,15 +378,9 @@ fn box_blur_horizontal_pass_impl<T, const CN: usize>(
             }
 
             weight0 -= previous_chunk[0].to_f32().unwrap();
-            if CN > 1 {
-                weight1 -= previous_chunk[1].to_f32().unwrap();
-            }
-            if CN > 2 {
-                weight2 -= previous_chunk[2].to_f32().unwrap();
-            }
-            if CN == 4 {
-                weight3 -= previous_chunk[3].to_f32().unwrap();
-            }
+            
+            
+            
         }
     }
 }
