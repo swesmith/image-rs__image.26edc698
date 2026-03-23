@@ -381,24 +381,7 @@ fn set_1bit_pixel_run<'a, T: Iterator<Item = &'a u8>>(
     palette: &[[u8; 3]],
     indices: T,
 ) {
-    for idx in indices {
-        let mut bit = 0x80;
-        loop {
-            if let Some(pixel) = pixel_iter.next() {
-                let rgb = palette[usize::from((idx & bit) != 0)];
-                pixel[0] = rgb[0];
-                pixel[1] = rgb[1];
-                pixel[2] = rgb[2];
-            } else {
-                return;
-            }
-
-            bit >>= 1;
-            if bit == 0 {
-                break;
-            }
-        }
-    }
+    
 }
 
 #[derive(PartialEq, Eq)]
