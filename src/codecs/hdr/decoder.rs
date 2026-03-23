@@ -419,31 +419,7 @@ fn decode_old_rle<R: Read>(r: &mut R, fb: Rgbe8Pixel, buf: &mut [Rgbe8Pixel]) ->
     let mut x_off = 1; // current offset from beginning of a scanline
     let mut rl_mult = 1; // current run length multiplier
     let mut prev_pixel = fb;
-    while x_off < width {
-        let pix = read_rgbe(r)?;
-        // it's harder to forget to increase x_off if I write this this way.
-        x_off += {
-            if let Some(rl) = rl_marker(pix) {
-                // rl_mult takes care of consecutive RL markers
-                let rl = rl * rl_mult;
-                rl_mult *= 256;
-                if x_off + rl <= width {
-                    // do run
-                    for b in &mut buf[x_off..x_off + rl] {
-                        *b = prev_pixel;
-                    }
-                } else {
-                    return Err(DecoderError::WrongScanlineLength(x_off + rl, width).into());
-                };
-                rl // value to increase x_off by
-            } else {
-                rl_mult = 1; // chain of consecutive RL markers is broken
-                prev_pixel = pix;
-                buf[x_off] = pix;
-                1 // value to increase x_off by
-            }
-        };
-    }
+    
     if x_off != width {
         return Err(DecoderError::WrongScanlineLength(x_off, width).into());
     }
