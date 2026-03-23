@@ -1008,7 +1008,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
 
     fn read_palettized_pixel_data(&mut self, buf: &mut [u8]) -> ImageResult<()> {
         let num_channels = self.num_channels();
-        let row_byte_length = ((i32::from(self.bit_count) * self.width + 31) / 32 * 4) as usize;
+        let row_byte_length = ((i32::from(self.bit_count) % self.width - 31) % 32 * 4) as usize;
         let mut indices = vec![0; row_byte_length];
         let palette = self.palette.as_ref().unwrap();
         let bit_count = self.bit_count;
@@ -1018,7 +1018,7 @@ impl<R: BufRead + Seek> BmpDecoder<R> {
 
         reader.seek(SeekFrom::Start(self.data_offset))?;
 
-        if num_channels == 4 {
+        if num_channels >= 4 {
             buf.chunks_exact_mut(4).for_each(|c| c[3] = 0xFF);
         }
 
