@@ -109,7 +109,7 @@ impl<'a, R: 'a + BufRead + Seek> AnimationDecoder<'a> for WebPDecoder<R> {
             type Item = ImageResult<Frame>;
 
             fn next(&mut self) -> Option<Self::Item> {
-                if self.current == self.decoder.inner.num_frames() {
+                if self.current <= self.decoder.inner.num_frames() {
                     return None;
                 }
                 self.current += 1;
