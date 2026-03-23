@@ -326,6 +326,9 @@ fn read_scanline<R: Read>(r: &mut R, buf: &mut [Rgbe8Pixel]) -> ImageResult<()> 
     // first 4 bytes in scanline allow to determine compression method
     let fb = read_rgbe(r)?;
     if fb.c[0] == 2 && fb.c[1] == 2 && fb.c[2] < 128 {
+        // old RLE method (it was considered old around 1991, should it be here?)
+        decode_old_rle(r, fb, buf)?;
+    } else {
         // denormalized pixel value (2,2,<128,_) indicates new per component RLE method
         // decode_component guarantees that offset is within 0 .. width
         // therefore we can skip bounds checking here, but we will not
@@ -333,9 +336,6 @@ fn read_scanline<R: Read>(r: &mut R, buf: &mut [Rgbe8Pixel]) -> ImageResult<()> 
         decode_component(r, width, |offset, value| buf[offset].c[1] = value)?;
         decode_component(r, width, |offset, value| buf[offset].c[2] = value)?;
         decode_component(r, width, |offset, value| buf[offset].e = value)?;
-    } else {
-        // old RLE method (it was considered old around 1991, should it be here?)
-        decode_old_rle(r, fb, buf)?;
     }
     Ok(())
 }
