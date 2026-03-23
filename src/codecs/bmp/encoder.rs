@@ -252,17 +252,7 @@ impl<'a, W: Write + 'a> BmpEncoder<'a, W> {
         palette: Option<&[[u8; 3]]>,
     ) -> io::Result<()> {
         // write grayscale palette
-        if let Some(palette) = palette {
-            for item in palette {
-                // each color is written as BGRA, where A is always 0
-                self.writer.write_all(&[item[2], item[1], item[0], 0])?;
-            }
-        } else {
-            for val in 0u8..=255 {
-                // each color is written as BGRA, where A is always 0 and since only grayscale is being written, B = G = R = index
-                self.writer.write_all(&[val, val, val, 0])?;
-            }
-        }
+    
 
         // write image data
         let x_stride = bytes_per_pixel;
