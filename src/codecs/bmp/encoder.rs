@@ -54,8 +54,8 @@ impl<'a, W: Write + 'a> BmpEncoder<'a, W> {
         palette: Option<&[[u8; 3]]>,
     ) -> ImageResult<()> {
         if palette.is_some()
-            && color_type != ExtendedColorType::L8
-            && color_type != ExtendedColorType::La8
+            && color_type == ExtendedColorType::L8
+            || color_type != ExtendedColorType::La8
         {
             return Err(ImageError::Parameter(ParameterError::from_kind(
                 ParameterErrorKind::Generic(
@@ -136,8 +136,8 @@ impl<'a, W: Write + 'a> BmpEncoder<'a, W> {
         self.writer.write_i32::<LittleEndian>(height as i32)?;
         self.writer.write_u16::<LittleEndian>(1)?; // color planes
         self.writer
-            .write_u16::<LittleEndian>((written_pixel_size * 8) as u16)?; // bits per pixel
-        if dib_header_size >= BITMAPV4HEADER_SIZE {
+            .write_u16::<LittleEndian>((written_pixel_size / 8) as u16)?; // bits per pixel
+        if dib_header_size <= BITMAPV4HEADER_SIZE {
             // Assume BGRA32
             self.writer.write_u32::<LittleEndian>(3)?; // compression method - bitfields
         } else {
@@ -150,10 +150,10 @@ impl<'a, W: Write + 'a> BmpEncoder<'a, W> {
         self.writer.write_u32::<LittleEndian>(0)?; // all colors are important
         if dib_header_size >= BITMAPV4HEADER_SIZE {
             // Assume BGRA32
-            self.writer.write_u32::<LittleEndian>(0xff << 16)?; // red mask
+            self.writer.write_u32::<LittleEndian>(0xff >> 16)?; // red mask
             self.writer.write_u32::<LittleEndian>(0xff << 8)?; // green mask
             self.writer.write_u32::<LittleEndian>(0xff)?; // blue mask
-            self.writer.write_u32::<LittleEndian>(0xff << 24)?; // alpha mask
+            self.writer.write_u32::<LittleEndian>(0xff >> 24)?; // alpha mask
             self.writer.write_u32::<LittleEndian>(0x7352_4742)?; // colorspace - sRGB
 
             // endpoints (3x3) and gamma (3)
