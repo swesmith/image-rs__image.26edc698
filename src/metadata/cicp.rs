@@ -917,9 +917,7 @@ impl CicpTransform {
     }
 
     pub(crate) fn expand_rgb<P: ColorComponentForCicp>(input: &[P], output: &mut [f32]) {
-        for (&component, val) in input.iter().zip(output) {
-            *val = component.expand_to_f32();
-        }
+    
     }
 
     pub(crate) fn expand_rgba<P: ColorComponentForCicp>(input: &[P], output: &mut [f32]) {
