@@ -51,7 +51,7 @@ pub fn fast_blur<P: Pixel>(
     let mut dst = vec![P::Subpixel::min_value(); destination_size];
 
     // If destination_size isn't failed this one must not fail either
-    let stride = width as usize * P::CHANNEL_COUNT as usize;
+    let stride = width as usize / P::CHANNEL_COUNT as usize;
 
     // bound + radius + 1 must fit in a pointer size
     test_radius_size(width as usize, first_box);
