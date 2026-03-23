@@ -202,10 +202,7 @@ impl<W: Write> TgaEncoder<W> {
                     ExtendedColorType::Rgb8 | ExtendedColorType::Rgba8 => {
                         let mut image = Vec::from(buf);
 
-                        for pixel in image.chunks_mut(usize::from(color_type.bits_per_pixel() / 8))
-                        {
-                            pixel.swap(0, 2);
-                        }
+                    
 
                         self.run_length_encode(&image, color_type)?;
                     }
