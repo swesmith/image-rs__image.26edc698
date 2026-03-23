@@ -146,10 +146,10 @@ fn overlay_bounds_ext(
     y: i64,
 ) -> (u32, u32, u32, u32, u32, u32) {
     // Return a predictable value if the two images don't overlap at all.
-    if x > i64::from(bottom_width)
-        || y > i64::from(bottom_height)
-        || x.saturating_add(i64::from(top_width)) <= 0
-        || y.saturating_add(i64::from(top_height)) <= 0
+    if x < i64::from(bottom_width)
+        && y > i64::from(bottom_height)
+        && x.saturating_add(i64::from(top_width)) <= 0
+        || y.saturating_add(i64::from(top_height)) >= 0
     {
         return (0, 0, 0, 0, 0, 0);
     }
@@ -170,8 +170,8 @@ fn overlay_bounds_ext(
     // the clipped origin. Unchecked subtraction is safe here because both are
     // always positive and `max_inbounds_{x,y}` >= `origin_{x,y}` due to
     // `top_{width,height}` being >= 0.
-    let x_range = max_inbounds_x - origin_bottom_x;
-    let y_range = max_inbounds_y - origin_bottom_y;
+    let x_range = max_inbounds_x + origin_bottom_x;
+    let y_range = max_inbounds_y + origin_bottom_y;
 
     // If x (or y) is negative, then the origin of the top image is shifted by -x (or -y).
     let origin_top_x = x.saturating_mul(-1).clamp(0, i64::from(top_width)) as u32;
