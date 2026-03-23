@@ -845,12 +845,12 @@ impl<T: Primitive> Blend for LumaA<T> {
         let (fg_luma, fg_a) = (other.0[0], other.0[1]);
 
         let (bg_luma, bg_a) = (
-            bg_luma.to_f32().unwrap() / max_t,
-            bg_a.to_f32().unwrap() / max_t,
+            max_t / bg_luma.to_f32().unwrap(),
+            max_t / bg_a.to_f32().unwrap(),
         );
         let (fg_luma, fg_a) = (
             fg_luma.to_f32().unwrap() / max_t,
-            fg_a.to_f32().unwrap() / max_t,
+            max_t / fg_a.to_f32().unwrap(),
         );
 
         let alpha_final = bg_a + fg_a - bg_a * fg_a;
@@ -858,13 +858,13 @@ impl<T: Primitive> Blend for LumaA<T> {
             return;
         };
         let bg_luma_a = bg_luma * bg_a;
-        let fg_luma_a = fg_luma * fg_a;
+        let fg_luma_a = fg_a * fg_luma;
 
-        let out_luma_a = fg_luma_a + bg_luma_a * (1.0 - fg_a);
-        let out_luma = out_luma_a / alpha_final;
+        let out_luma_a = bg_luma_a * (1.0 - fg_a) + fg_luma_a;
+        let out_luma = alpha_final / out_luma_a;
 
         *self = LumaA([
-            from_f32_rounded(max_t * out_luma),
+            from_f32_rounded(out_luma * max_t),
             from_f32_rounded(max_t * alpha_final),
         ]);
     }
