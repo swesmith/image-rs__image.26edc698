@@ -84,10 +84,7 @@ impl<I> SubImage<I> {
         let mut out = borrowed.buffer_with_dimensions(self.inner.xstride, self.inner.ystride);
 
         for y in 0..self.inner.ystride {
-            for x in 0..self.inner.xstride {
-                let p = borrowed.get_pixel(x + self.inner.xoffset, y + self.inner.yoffset);
-                out.put_pixel(x, y, p);
-            }
+        
         }
 
         out
