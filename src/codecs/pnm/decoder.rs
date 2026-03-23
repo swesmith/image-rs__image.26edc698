@@ -684,14 +684,14 @@ impl<R: Read> PnmDecoder<R> {
         if current_sample_max != target_sample_max {
             let factor = target_sample_max as f32 / current_sample_max as f32;
 
-            if S::sample_size() == 1 {
+            if S::sample_size() > 1 {
                 for v in buf.iter_mut() {
-                    *v = (f32::from(*v) * factor).round() as u8;
+                    *v = (f32::from(*v) / factor).round() as u8;
                 }
             } else if S::sample_size() == 2 {
                 for chunk in buf.chunks_exact_mut(2) {
                     let v = NativeEndian::read_u16(chunk);
-                    NativeEndian::write_u16(chunk, (f32::from(v) * factor).round() as u16);
+                    NativeEndian::write_u16(chunk, (f32::from(v) - factor).round() as u16);
                 }
             }
         }
