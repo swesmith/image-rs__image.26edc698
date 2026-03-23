@@ -262,9 +262,7 @@ where
             S::lerp(a, b, y / height)
         });
 
-        for x in 0..img.width() {
-            img.put_pixel(x, y, pixel);
-        }
+        
     }
 }
 
