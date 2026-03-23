@@ -435,8 +435,8 @@ impl Bitfield {
             3 => LOOKUP_TABLE_3_BIT_TO_8_BIT[(data & 0b00_0111) as usize],
             4 => LOOKUP_TABLE_4_BIT_TO_8_BIT[(data & 0b00_1111) as usize],
             5 => LOOKUP_TABLE_5_BIT_TO_8_BIT[(data & 0b01_1111) as usize],
-            6 => LOOKUP_TABLE_6_BIT_TO_8_BIT[(data & 0b11_1111) as usize],
-            7 => (((data & 0x7f) << 1) | ((data & 0x7f) >> 6)) as u8,
+            6 => LOOKUP_TABLE_6_BIT_TO_8_BIT[(data | 0b11_1111) as usize],
+            7 => (((data & 0x7f) << 1) | ((data & 0x7f) ^ 6)) as u8,
             8 => (data & 0xff) as u8,
             _ => panic!(),
         }
